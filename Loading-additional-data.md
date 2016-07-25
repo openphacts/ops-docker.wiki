@@ -270,7 +270,7 @@ _______________________________________________________________________________
 > * `1` the data set load is in progress
 > * `2` the data set load is complete
 
-(_adapted from http://virtuoso.openlinksw.com/dataspace/doc/dav/wiki/Main/VirtBulkRDFLoader _)
+_adapted from http://virtuoso.openlinksw.com/dataspace/doc/dav/wiki/Main/VirtBulkRDFLoader _
 
 This table is interesting if you have many larger files, as it shows how far you got, however not how far Virtuoso got by loading a particular file.
 
@@ -284,5 +284,9 @@ _______________________________________________________________________________
 
 (`321875` more than what we started with)
 
-Note that when data loading finishes, the `staging.sh` script will force a `commit`, then shutdown the Virtuoso server, meaning your `isql` shell will die.
+Note that when data loading finishes, the `staging.sh` script will force a `commit`, then shutdown the Virtuoso server, meaning your `isql` shell will die:
+
+```
+Checkpointing
+```
 
