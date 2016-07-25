@@ -70,6 +70,10 @@ You may notice that all three queries filter crucially by `reviewed%3ayes` - tha
 This filters to only include the the Swiss-prot manually reviewed entries of Uniprot, which as you see drastically reduces the result size:
 
 | Data source | Reviewed | Unreviewed | Total | 
-| [Uniprot](http://www.uniprot.org/uniprot/) |  [551,705](http://www.uniprot.org/uniprot/?query=*&fil=reviewed%3Ayes) | [65,378,749 ](http://www.uniprot.org/uniprot/?query=*&fil=reviewed%3Ano) | [65,930,454](http://www.uniprot.org/uniprot/?query=*&fil=)
+| ----------- | -------- | ---------- | ----- |
+| [uniprot](http://www.uniprot.org/uniprot/) |  [551,705](http://www.uniprot.org/uniprot/?query=*&fil=reviewed%3Ayes) | [65,378,749 ](http://www.uniprot.org/uniprot/?query=*&fil=reviewed%3Ano) | [65,930,454](http://www.uniprot.org/uniprot/?query=*&fil=)
+| [uniparc](http://www.uniprot.org/uniparc/) |  [551,705](http://www.uniprot.org/uniparc/?query=*&fil=reviewed%3Ayes) | [65,378,749 ](http://www.uniprot.org/uniparc/?query=*&fil=reviewed%3Ano) | [65,930,454](http://www.uniprot.org/uniparc/?query=*&fil=)
+| [uniref](http://www.uniprot.org/uniref/) |  [551,705](http://www.uniprot.org/uniprot/?query=*&fil=reviewed%3Ayes) | [65,378,749 ](http://www.uniprot.org/uniref/?query=*&fil=reviewed%3Ano) | [65,930,454](http://www.uniprot.org/uniref/?query=*&fil=)
+
 
 
