@@ -296,11 +296,12 @@ Staging finished, total triples: 2934990243
 # Checking the loaded data
 
 Now we that staging has completed we can restart `ops-virtuoso`:
-                                                                                                                                                                                                            ```
+
+```
 stain@heater:~/data$ sudo docker restart ops-virtuoso
 ```
 
-We'll check the logs to ensure Virtuoso has started again for normal operations
+We'll check the logs to ensure Virtuoso has started again for normal operations:
 
 ```
 stain@heater:~/data$ docker logs --follow --tail=20  ops-virtuoso
@@ -324,6 +325,7 @@ stain@heater:~/data$ docker logs --follow --tail=20  ops-virtuoso
 14:24:28 HTTP/WebDAV server online at 8890
 14:24:28 Server online at 1111 (pid 1)
 ```
+
 
 Once you see `Server online` the startup is complete, press `Ctrl-C` to abort `docker logs`
 
