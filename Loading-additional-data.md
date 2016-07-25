@@ -86,33 +86,31 @@ For each of these queries you will see there's a **Download** button, from where
 
 For the purpose of this tutorial we will modify the query to download only the entries created in the last month. You can similarly modify the queries to only load a particular species, etc.
 
-* http://www.uniprot.org/uniprot/?query=reviewed%3Ayes+AND+created%3A%5B20160601+TO+*%5D&sort=score
-* http://www.uniprot.org/uniparc/?query=reviewed%3Ayes+AND+created%3A%5B20160601+TO+*%5D&sort=score
-* http://www.uniprot.org/uniref/?query=reviewed%3Ayes+AND+published%3A%5B20160601+TO+*%5D&sort=score
+* http://www.uniprot.org/uniprot/?query=reviewed%3Ayes+AND+created%3A%5B20160601+TO+*%5D
+* http://www.uniprot.org/uniparc/?query=reviewed%3Ayes+AND+created%3A%5B20160601+TO+*%5D
+* http://www.uniprot.org/uniref/?query=reviewed%3Ayes+published%3A%5B20160601+TO+*%5D+count%3A%5B100+TO+*%5D+AND+identity%3A1.0
 
-(Note: `uniref` used the column `published` rather than `created`, but as that still gives `267,624` hits, for demonstration purposes we artificially limit this to also [filter on 100% identity](http://www.uniprot.org/uniref/?query=reviewed:yes%20published:[20160601%20TO%20*]&fil=identity:1.0&sort=score))
+
+Note, as `uniref` is quite large (it contains the protein sequences), the above query is artificially limited to `reviewed:yes published:[20160601 TO *] count:[100 TO *] AND identity:1.0` resulting in just `2815` entries.
 
 Now you should have three files:
 
 ```
 -rw-rw-r--  1 stain stain  18K Jul 25 14:12 uniparc-reviewed%3Ayes+AND+created%3A%5B20160601+TO+-%5D.rdf.gz
 -rw-rw-r--  1 stain stain 3.1M Jul 25 14:12 uniprot-reviewed%3Ayes+AND+created%3A%5B20160601+TO+-%5D.rdf.gz
--rw-rw-r--  1 stain stain  47M Jul 25 14:17 uniref-reviewed%3Ayes+AND+published%3A%5B20160706+TO+-%5D.rdf.gz
+-rw-rw-r-- 1 stain stain  13M Jul 25 15:26 uniref-reviewed%3Ayes+published%3A%5B20160601+TO+-%5D+count%3A%5B100+TO+-%5D+AND--.rdf.gz
 ```
 
 Don't let the small compressed sizes deceive you:
 
 ```
 stain@biggiebuntu:~/Downloads/uniprot$ gunzip *
-ls -al
 
 stain@biggiebuntu:~/Downloads/uniprot$ ls -alh
 total 675M
-drwxrwxr-x 2 stain stain 4.0K Jul 25 15:07 .
-drwxr-xr-x 4 stain stain  12K Jul 25 14:42 ..
 -rw-rw-r-- 1 stain stain  78K Jul 25 14:12 uniparc-reviewed%3Ayes+AND+created%3A%5B20160601+TO+-%5D.rdf
 -rw-rw-r-- 1 stain stain  23M Jul 25 14:12 uniprot-reviewed%3Ayes+AND+created%3A%5B20160601+TO+-%5D.rdf
--rw-rw-r-- 1 stain stain 652M Jul 25 14:17 uniref-reviewed%3Ayes+AND+published%3A%5B20160706+TO+-%5D.rdf
+-rw-rw-r-- 1 stain stain 213M Jul 25 15:26 uniref-reviewed%3Ayes+published%3A%5B20160601+TO+-%5D+count%3A%5B100+TO+-%5D+AND--.rdf
 ```
 
 
@@ -270,7 +268,7 @@ _______________________________________________________________________________
 > * `1` the data set load is in progress
 > * `2` the data set load is complete
 
-_adapted from http://virtuoso.openlinksw.com/dataspace/doc/dav/wiki/Main/VirtBulkRDFLoader _
+_adapted from http://virtuoso.openlinksw.com/dataspace/doc/dav/wiki/Main/VirtBulkRDFLoader_
 
 This table is interesting if you have many larger files, as it shows how far you got, however not how far Virtuoso got by loading a particular file.
 
@@ -288,5 +286,373 @@ Note that when data loading finishes, the `staging.sh` script will force a `comm
 
 ```
 Checkpointing
+Staging finished, total triples: 2934990243
+ * Stopping Virtuoso Open Source Edition 7.2 virtuoso-opensource-7   
+```
+
+(Note that _total triples_ refers to triples across all graphs, including pre-existing data)
+
+
+# Checking the loaded data
+
+Now we that staging has completed we can restart `ops-virtuoso`:
+                                                                                                                                                                                                            ```
+stain@heater:~/data$ sudo docker restart ops-virtuoso
+```
+
+We'll check the logs to ensure Virtuoso has started again for normal operations
+
+```
+stain@heater:~/data$ docker logs --follow --tail=20  ops-virtuoso
+14:22:54   SUCCESS plugin 3: loaded from /usr/lib/virtuoso-opensource-7/hosting/creolewiki.so }
+14:22:54 { Loading plugin 4: Type `plain', file `im' in `/usr/lib/virtuoso-opensource-7/hosting'
+14:22:54   IM version 0.6 from OpenLink Software
+14:22:54   Support functions for Image Magick 6.7.7
+14:22:54   SUCCESS plugin 4: loaded from /usr/lib/virtuoso-opensource-7/hosting/im.so }
+14:22:54 OpenLink Virtuoso Universal Server
+14:22:54 Version 07.20.3215-pthreads for Linux as of Feb 11 2016
+14:22:54 uses parts of OpenSSL, PCRE, Html Tidy
+14:22:56 Database version 3126
+14:22:56 SQL Optimizer enabled (max 1000 layouts)
+14:22:57 Compiler unit is timed at 0.000194 msec
+14:23:38 Roll forward started
+14:24:13     88 transactions, 440200 bytes replayed (100 %)
+14:24:13 Roll forward complete
+14:24:22 PL LOG: Can't get list of vad packages in /usr/share/virtuoso-opensource-7/vad/
+14:24:24 Checkpoint started
+14:24:27 Checkpoint finished, log reused
+14:24:28 HTTP/WebDAV server online at 8890
+14:24:28 Server online at 1111 (pid 1)
+```
+
+Once you see `Server online` the startup is complete, press `Ctrl-C` to abort `docker logs`
+
+Now the equivalent of http://heater.cs.man.ac.uk:3003/sparql should be back online, and we can repeat the `COUNT` query:
+
+```sparql
+SELECT COUNT(*) WHERE { 
+    GRAPH <http://purl.uniprot.org> {
+      ?s ?p ?o.
+    }
+}
+```
+
+| count?     |
+| ---------- |
+| 1132342349 |
+
+You did write down the old number, right?  Now the number should be slightly larger, e.g. in our case we have added `1155915` triples (just 0.10% of Uniprot)
+
+Now as this time we added only new entries, we should be able to query for them. In our [filtered Uniprot search](http://www.uniprot.org/uniprot/?query=reviewed%3Ayes+AND+created%3A%5B20160601+TO+*%5D) we find for instance the newcomer http://www.uniprot.org/uniprot/E9PX95, so let's ask about that.
+
+Note the above URL from the browser using `www.uniprot.org` must be rewritten to `purl.uniprot.org` to match the RDF identifiers instead of the web URIs - this mapping is normally done by the Identity Mapping Service.
+
+As we are not sure, we inspect the RDF files manually as [N-Triples](https://www.w3.org/TR/n-triples/) using [Apache Jena riot](https://jena.apache.org/documentation/io/#command-line-tools) to avoid looking directly at RDF/XML without protective eyewear.
+
+```
+stain@heater:~/data/uniprot$ docker run --volume /home/stain/data/uniprot:/rdf  stain/jena riot uniref*rdf.gz | head -n 200 | tail
+```
+
+```turtle
+<http://purl.uniprot.org/uniparc/UPI0000124E24> <http://purl.uniprot.org/core/sequenceFor> <http://purl.uniprot.org/uniprot/Q53Z42> .
+<http://purl.uniprot.org/uniparc/UPI0000124E24> <http://purl.uniprot.org/core/memberOf> <http://purl.uniprot.org/uniref/UniRef90_P01892> .
+<http://purl.uniprot.org/uniparc/UPI0000124E24> <http://purl.uniprot.org/core/memberOf> <http://purl.uniprot.org/uniref/UniRef50_P01892> .
+<http://purl.uniprot.org/uniprot/P01892> <http://www.w3.org/2000/01/rdf-schema#label> "HLA class I histocompatibility antigen, A-2 alpha chain" .
+<http://purl.uniprot.org/uniprot/P01892> <http://purl.uniprot.org/core/representativeFor> <http://purl.uniprot.org/uniref/UniRef100_P01892> .
+<http://purl.uniprot.org/uniprot/P01892> <http://purl.uniprot.org/core/seedFor> <http://purl.uniprot.org/uniref/UniRef100_P01892> .
+<http://purl.uniprot.org/uniprot/P01892> <http://purl.uniprot.org/core/reviewed> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<http://purl.uniprot.org/uniprot/P01892> <http://purl.uniprot.org/core/mnemonic> "1A02_HUMAN" .
+<http://purl.uniprot.org/uniprot/P01892> <http://purl.uniprot.org/core/organism> <http://purl.uniprot.org/taxonomy/9606> .
+<http://purl.uniprot.org/uniprot/Q53Z42> <http://www.w3.org/2000/01/rdf-schema#label> "HLA class I antigen" .
+```
+
+(Notice the use of `head` and `tail` above to avoid parsing the whole file)
+
+So let's go a head and ask our SPARQL endpoint on the equivalent of http://heater.cs.man.ac.uk:3003/sparql
+
+
+```sparql
+DESCRIBE <http://purl.uniprot.org/uniprot/E9PX95>
+```
+
+Which seems to return a lot of (new) data, in a slightly confusing RDF Turtle syntax:
+
+```turtle
+@prefix rdf:	<http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix ns1:	<http://purl.uniprot.org/uniprot/> .
+@prefix ns2:	<http://purl.uniprot.org/core/> .
+ns1:E9PX95	rdf:type	ns2:Protein .
+@prefix rdfs:	<http://www.w3.org/2000/01/rdf-schema#> .
+ns1:E9PX95	rdfs:label	"ATP-binding cassette sub-family A member 17" .
+@prefix ns4:	<http://purl.uniprot.org/pfam/> .
+ns1:E9PX95	rdfs:seeAlso	ns4:PF00005 .
+@prefix ns5:	<http://purl.uniprot.org/paxdb/> .
+ns1:E9PX95	rdfs:seeAlso	ns5:Q4H4D7 ,
+		<http://purl.uniprot.org/unigene/Mm.328842> .
+@prefix ns6:	<http://purl.uniprot.org/ensembl/> .
+ns1:E9PX95	rdfs:seeAlso	ns6:ENSMUST00000039324 .
+@prefix ns7:	<http://purl.uniprot.org/panther/> .
+ns1:E9PX95	rdfs:seeAlso	ns7:PTHR19229 .
+@prefix ns8:	<http://purl.uniprot.org/interpro/> .
+ns1:E9PX95	rdfs:seeAlso	ns8:IPR026082 ,
+		ns6:ENSMUST00000121226 ,
+		<http://purl.uniprot.org/gene3d/3.40.50.300> ,
+		ns8:IPR027417 .
+@prefix ns9:	<http://purl.uniprot.org/eggnog/> .
+ns1:E9PX95	rdfs:seeAlso	ns9:COG1131 ,
+		<http://purl.uniprot.org/refseq/NP_001026792.2> .
+@prefix ns10:	<http://purl.uniprot.org/genetree/> .
+ns1:E9PX95	rdfs:seeAlso	ns10:ENSGT00760000118965 ,
+		ns9:KOG0059 ,
+		<http://purl.uniprot.org/ucsc/uc008avk.1> .
+@prefix ns11:	<http://purl.uniprot.org/supfam/> .
+ns1:E9PX95	rdfs:seeAlso	ns11:SSF52540 ,
+		<http://purl.uniprot.org/embl-cds/BAD97416.1> .
+@prefix ns12:	<http://purl.uniprot.org/ko/> .
+ns1:E9PX95	rdfs:seeAlso	ns12:K05643 ,
+		<http://purl.uniprot.org/geneid/381072> .
+@prefix ns13:	<http://purl.uniprot.org/prosite/> .
+ns1:E9PX95	rdfs:seeAlso	ns13:PS00211 .
+@prefix ns14:	<http://purl.uniprot.org/oma/> .
+ns1:E9PX95	rdfs:seeAlso	ns14:FICVELI ,
+		<http://purl.uniprot.org/string/10090.ENSMUSP00000046218> ,
+		ns13:PS50893 .
+@prefix ns15:	<http://purl.uniprot.org/smart/> .
+ns1:E9PX95	rdfs:seeAlso	ns15:SM00382 .
+@prefix ns16:	<http://purl.uniprot.org/treefam/> .
+ns1:E9PX95	rdfs:seeAlso	ns16:TF105191 .
+@prefix ns17:	<http://purl.uniprot.org/orthodb/> .
+ns1:E9PX95	rdfs:seeAlso	ns17:EOG7RNJZ8 .
+@prefix ns18:	<http://purl.uniprot.org/hogenom/> .
+ns1:E9PX95	rdfs:seeAlso	ns18:HOG000006613 .
+@prefix ns19:	<http://purl.uniprot.org/hovergen/> .
+ns1:E9PX95	rdfs:seeAlso	ns19:HBG050435 ,
+		<http://purl.uniprot.org/mgi/3625331> ,
+		<http://purl.uniprot.org/ctd/381072> ,
+		ns8:IPR017871 ,
+		<http://purl.uniprot.org/kegg/mmu:381072> .
+@prefix ns20:	<#> .
+ns1:E9PX95	rdfs:seeAlso	ns20:_45395058393500E ,
+		<http://purl.uniprot.org/refseq/XP_006524540.1> ,
+		<http://purl.uniprot.org/refseq/XP_006524541.1> ,
+		<http://purl.uniprot.org/refseq/XP_006524538.1> ,
+		<http://purl.uniprot.org/refseq/XP_006524539.1> ,
+		<http://purl.uniprot.org/refseq/XP_006524542.1> ,
+		ns8:IPR003593 ,
+		ns8:IPR003439 ;
+	ns2:replaces	ns1:Q4H4D7 ;
+	ns2:annotation	<http://purl.uniprot.org/SHA-384/1EF01A6A442E9595B3253D464C35B1E5A308CD965F00365ECBE549FF14108CDEFF5EE33C3466F6EEC8B260BCC4BC1F26> ,
+		<http://purl.uniprot.org/SHA-384/8AC5DB683B03113DDFEDC528EC7CB07491CEBFFA1FD936CC5A1BD5C523AEB42AF2EEBC204E71E119E4603FF71EB25398> ,
+		<http://purl.uniprot.org/SHA-384/6E85C69C8372CC5D5705961B42357C74A5080422982E2E5D74941D52D3CE44536E85176A9263F909557E197F65F6CE67> ,
+		<http://purl.uniprot.org/SHA-384/8A2648D8D1E802D380815784832E2639EA8E91E91EA323BD1B35F9B2707A6F3E57AE0D75812C225C4B47ADF0B87BE8FE> .
+@prefix ns21:	<http://purl.uniprot.org/SHA-384/> .
+ns1:E9PX95	ns2:annotation	ns21:FBDFE044E4F64AB6FEB1F4C8C5B751E3396F4D2A0F8B260D4332989932A07CE1ADC9F6BF51278EC26974EB29095CEEB7 ,
+		<http://purl.uniprot.org/SHA-384/9B37DE38DA91F7E22E506E081D97CAE7A7BBD676C32E39A830F313E1C9EE3CA356DB2137621DF8D70EC8AB0EC388E546> ,
+		ns21:B04E2A55A2961641EB5B02A3FDC0F38B5BBD393E53AD1B6018861E13A095D7642BA052397637CB897468D193D6CCA6A9 ,
+		ns21:AEFE0F039262F337FF92A1B514DE1B4E30BFB4561CC893A75BDAB8AEBD8BFEB03C64D3BB599BA2CF124B485A068307FB ,
+		<http://purl.uniprot.org/SHA-384/0D7A4F5DAF5F3E6919DEA5A2E50369D75F42C25922F011B919B0B77C9A9810853CCEB07465495FB817913D5337BBE6E9> ,
+		<http://purl.uniprot.org/SHA-384/99159609F2CF54CCFC3A07FCAA47B5909195FC3E8C64ED469463B0120FD54288405007E88AE03045EE0F4F3019AC3D66> ,
+		ns21:FAC1A58A17EBE51847B3E99E778C4F0E4C19F163209B39362D2D18123175A6116F1AD274598AD23CBE0F9479C31D7965 ,
+		<http://purl.uniprot.org/SHA-384/0CED70F30FBD6C24022F6F4C92008010A55D685FA25B5541384C70C7F021C445D3BA6DDC3657498CDA7DBC2611D7D75E> ,
+		<http://purl.uniprot.org/SHA-384/2B5F5D51B4AE9BD67B6EFE97C0A5BB67D3FCAA8C94990A5B3D89997C0917FA3E62D28460D5D9AA7787C3A34A0DA88CDC> ,
+		<http://purl.uniprot.org/SHA-384/8DDC8F5ECAF867556C38B3C8C38A04FE69FB4029DA10E28D74DD2561B40125BE90036600AA6FFFAD9517A7CE574F93EC> ,
+		<http://purl.uniprot.org/SHA-384/01A606883E27E085EA43FC8BF27534B5AFC1DBC633AB3C3A7236A6F0BC8EECC47C9307125776ECAB948B93256EEBEF32> ,
+		<http://purl.uniprot.org/SHA-384/71E1FF1916540B06F83136968E03D9FA4A550C1D57A880E20CDC96C9D6F7B7ACBB78268C16910BB0CFE3383B23D9B644> ,
+		<http://purl.uniprot.org/SHA-384/004470679AAABD8BC28CB43F7713BCA526C86F83C01B02360838DE6E55FB4796422472263790851E68EDFDD6F0FE5E28> ,
+		<http://purl.uniprot.org/SHA-384/1173E0298228525CDDCC8442691EC5F2C72A565C935361B3EA2CECF4AD8226E504A626ABE31F65423521B9AF425D3C20> ,
+		<http://purl.uniprot.org/SHA-384/280E844129D081124EC8256456EE4EF895BD0FDA38AC75CA36444A8CFAC0F6A610D4051EF806F287DB26B910DA6436BA> ,
+		<http://purl.uniprot.org/SHA-384/65A16701EC757C6C46202EA9ACE9FD9BF56BAA2AAF78FC0108200F34C1A68A9848B1D69BACD01680CF66EFBD36694001> .
+@prefix ns22:	<http://purl.uniprot.org/annotation/> .
+ns1:E9PX95	ns2:annotation	ns22:PRO_0000436476 ,
+		<http://purl.uniprot.org/SHA-384/073E4E53E70B58BE582F5F709D3ED2EBB379C2FBC8227E55F4018725637646394B4FF412C99F9CE989F3B9DEAAD0321C> ,
+		<http://purl.uniprot.org/SHA-384/7664062C3FD4DE33DFAAC9D5F8CADBA60149B0336F56366A6B7D4C45E8647E542D7B279E6E493C3431D438CF91045F8B> ,
+		<http://purl.uniprot.org/SHA-384/4FB358D64731FEACEB66925BF25E1C9638A853CE4DC9BBAD779191D132D03977363334FAD640921925E21A5164FF763A> ,
+		<http://purl.uniprot.org/SHA-384/62C7D9BE775C586A8838ABF643949A973C85673FF035E20284927BE23DF81EE1D6B6A5EC0D66544366DBA7F63EEA3C59> ,
+		<http://purl.uniprot.org/SHA-384/4358EBCFFCFC0FBF4E6CF4F979A5A5CD0D4D9B5AB404F65A2A201A34900536DDAEE639DA594E6787A251B9B371523AF0> ,
+		<http://purl.uniprot.org/SHA-384/82863BAB25BEBA565BEF25A5E348DF9DC5A982A5E320947EBBB699A6F437C95858DB3E495EB414CCA3ABE4253540BE0F> ,
+		<http://purl.uniprot.org/SHA-384/92DAF86165D76B7F0E1CF94E2E92E1CE33A5E683393038D65BF9F3A9C340E1217888DAC545D3E9960795688200C6953D> ,
+		<http://purl.uniprot.org/SHA-384/04932E9BD714A120725C5576BFE1AD346705BC1C5BD5C5F2134245CA086E05DD991A5BCDF85339114DA2E9FB5D461C12> ,
+		<http://purl.uniprot.org/SHA-384/1B39897A268868F18689A1088C8146658CCE43ECAF62A026A5F52972CFB966494ADB0948F9DF1F32D934B12306B27E43> ,
+		<http://purl.uniprot.org/SHA-384/3092A4B26B4B8F532F79825F89BAC2D6E523A7ED4BD7CF28E492711CD0AF9897756B0230F223D46716E3FA6E51A70895> ,
+		ns21:CEFB3BCB86FFC6478DB3F354544552FB50A322FDC6C17C4EACBB6809A66D379E1BD77D3D57F00F4CE12E9C73EA8A495D ,
+		<http://purl.uniprot.org/SHA-384/91C6F1ED8F46769EC05CE21058F9ADFBDDA317A9345BD8E6C974C10F4B216039474CF33C66A229AC912E3E59F1D81947> ,
+		ns21:ADDEC2EEB89B3187A0AFE96939491721D17131C509DC384CD7EBFEE4C0B50034F5219DEE0577804A1986FC73993A41C4 ,
+		ns21:E07E9BD306C58D567AE23DB96F60703D2A30F2A20EA2CB73DBCF411EFDE1621737444AF820FD8F146ED6BC5C39934C94 ,
+		<http://purl.uniprot.org/SHA-384/9806948C467C3AB7A827AA78527D408647DABBBDAF016A3DB0DF13CB1D9A21B42C30BB4095AE5E5326D10C75FB30999B> ,
+		<http://purl.uniprot.org/SHA-384/205FE99ECCFEAFF8EB465F24D3A743E81017C0B20AADF51BF29565BAB0C98BE311171D2096E28F257932C43012810EE1> ,
+		ns21:C031404D95B96975DD6B3426762B4D576E3831693143F8C3B89218EE1D0C177430A0D532D238024618B96D4A17437D51 ,
+		ns21:ABC429598016C103E25EAF3C7FC7D08C215652F0CBF1C2519D94EA109A23FCC0E3183BFCDA23C3B8DCDF0E2D7C792EEF ,
+		<http://purl.uniprot.org/SHA-384/96CB8367EFD0DA607B806B5E51A8DC681C80C8572E50C0F6619F082500BE7AF6855CD0CF61C06A9433545518F5CBAC29> ;
+	ns2:attribution	ns20:_4539505839350019 ,
+		ns20:_453950583935009C ,
+		ns20:_453950583935009A ,
+		ns20:_4539505839350098 ,
+		ns20:_453950583935006F ,
+		ns20:_453950583935004 ,
+		ns20:_4539505839350034 ,
+		ns20:_4539505839350031 ,
+		ns20:_4539505839350021 ,
+		ns20:_4539505839350020 ,
+		ns20:_4539505839350026 ,
+		ns20:_45395058393500A2 ,
+		ns20:_45395058393500A0 ,
+		ns20:_45395058393500A ,
+		ns20:_453950583935009E ,
+		ns20:_45395058393500A4 ;
+	ns2:citation	<http://purl.uniprot.org/citations/19468303> ,
+		<http://purl.uniprot.org/citations/22237709> ,
+		<http://purl.uniprot.org/citations/21183079> ,
+		<http://purl.uniprot.org/citations/15810880> ;
+	ns2:classifiedWith	<http://purl.uniprot.org/keywords/256> .
+@prefix ns23:	<http://purl.obolibrary.org/obo/> .
+ns1:E9PX95	ns2:classifiedWith	ns23:GO_0005524 ,
+		<http://purl.uniprot.org/keywords/443> ,
+		ns23:GO_0005783 ,
+		ns23:GO_0005789 ,
+		ns23:GO_0006638 ,
+		<http://purl.uniprot.org/keywords/67> ,
+		<http://purl.uniprot.org/keywords/677> ,
+		<http://purl.uniprot.org/keywords/445> ,
+		<http://purl.uniprot.org/keywords/325> ,
+		<http://purl.uniprot.org/keywords/1133> ,
+		<http://purl.uniprot.org/keywords/1185> ,
+		ns23:GO_0016021 ,
+		<http://purl.uniprot.org/keywords/963> ,
+		ns23:GO_0042626 ,
+		ns23:GO_0006869 ;
+	ns2:conflictingSequence	ns21:D730E6F2413EC2F62297D8E5F6C0BB29DED8A8DA907D804BF35A8EE2A9401D213627728F03BD127825A93C46286565B1 .
+@prefix xsd:	<http://www.w3.org/2001/XMLSchema#> .
+ns1:E9PX95	ns2:created	"2016-06-08"^^xsd:date ;
+	ns2:encodedBy	ns20:_453950583935001C ;
+	ns2:existence	ns2:Evidence_at_Protein_Level_Existence ;
+	ns2:isolatedFrom	<http://purl.uniprot.org/tissues/1030> ;
+	ns2:mnemonic	"ABCAH_MOUSE" ;
+	ns2:modified	"2016-07-06"^^xsd:date ;
+	ns2:organism	<http://purl.uniprot.org/taxonomy/10090> ;
+	ns2:proteome	<http://purl.uniprot.org/proteomes/UP000000589#Chromosome%2017> ;
+	ns2:recommendedName	ns21:FE0BBEED5918A288AB704738089BC2BA1E23AA084909CA65009B3763FB14561C5FB038863522AC41245314F9E9059E75 ;
+	ns2:reviewed	"true"^^xsd:boolean .
+@prefix ns25:	<http://purl.uniprot.org/isoforms/> .
+ns1:E9PX95	ns2:sequence	ns25:E9PX95-1 ;
+	ns2:version	"49"^^xsd:int .
+@prefix ns26:	<http://purl.uniprot.org/uniref/> .
+ns1:E9PX95	ns2:representativeFor	ns26:UniRef100_E9PX95 ;
+	ns2:seedFor	ns26:UniRef100_E9PX95 .
+ns20:_4539505531370017	ns2:source	ns1:E9PX95 .
+ns20:_453950583935001	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350010	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350011	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350012	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350013	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350014	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350015	rdf:subject	ns1:E9PX95 .
+ns20:_453950583935001A	rdf:subject	ns1:E9PX95 .
+ns20:_453950583935001B	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350037	rdf:subject	ns1:E9PX95 .
+ns20:_453950583935003A	rdf:subject	ns1:E9PX95 .
+ns20:_453950583935003D	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350040	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350043	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350046	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350049	rdf:subject	ns1:E9PX95 .
+ns20:_453950583935004C	rdf:subject	ns1:E9PX95 .
+ns20:_453950583935004F	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350052	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350055	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350058	rdf:subject	ns1:E9PX95 .
+ns20:_453950583935005B	rdf:subject	ns1:E9PX95 .
+ns20:_453950583935005E	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350061	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350064	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350067	rdf:subject	ns1:E9PX95 .
+ns20:_453950583935006A	rdf:subject	ns1:E9PX95 .
+ns20:_453950583935006D	rdf:subject	ns1:E9PX95 .
+ns20:_453950583935007	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350071	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350074	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350077	rdf:subject	ns1:E9PX95 .
+ns20:_453950583935007A	rdf:subject	ns1:E9PX95 .
+ns20:_453950583935007D	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350080	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350083	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350086	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350089	rdf:subject	ns1:E9PX95 .
+ns20:_453950583935008C	rdf:subject	ns1:E9PX95 .
+ns20:_453950583935008F	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350092	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350095	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350097	rdf:subject	ns1:E9PX95 .
+ns20:_4539505839350099	rdf:subject	ns1:E9PX95 .
+ns20:_453950583935009B	rdf:subject	ns1:E9PX95 .
+ns20:_453950583935009D	rdf:subject	ns1:E9PX95 .
+ns20:_453950583935009F	rdf:subject	ns1:E9PX95 .
+ns20:_45395058393500A1	rdf:subject	ns1:E9PX95 .
+ns20:_45395058393500A3	rdf:subject	ns1:E9PX95 .
+ns20:_45395058393500B	rdf:subject	ns1:E9PX95 .
+ns20:_45395058393500D	rdf:subject	ns1:E9PX95 .
+ns20:_45395058393500F	rdf:subject	ns1:E9PX95 .
+@prefix ns27:	<http://purl.uniprot.org/uniparc/> .
+ns27:UPI0000607A3F	ns2:sequenceFor	ns1:E9PX95 .
+```
+
+## Testing the API
+
+So now that we know the new URIs are loaded, let's see if the API can recognize it.  Just in case you have already tried these in the API before, let's first flush the API's `memcache`:
+
+```
+stain@heater:~/data/uniprot$ docker restart ops-memcached
+ops-memcached
+```
+
+Now we think the data loaded should be targets, so let's ask the official [Open PHACTS `/target` API](https://dev.openphacts.org/docs/2.1) first:
+
+https://beta.openphacts.org/2.1/target?uri=http%3A%2F%2Fpurl.uniprot.org%2Funiprot%2FE9PX95&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c
+
+> Page Not Found
+
+
+So we'll rewrite that URL to use our new install:
+
+http://heater.cs.man.ac.uk:3002/target?uri=http%3A%2F%2Fpurl.uniprot.org%2Funiprot%2FE9PX95&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c
+
+The first time you run the query it might be slow, but it should eventually return:
+
+```xml
+<result format="linked-data-api" version="2.0" href="http://heater.cs.man.ac.uk:3002/target?uri=http%3A%2F%2Fpurl.uniprot.org%2Funiprot%2FE9PX95&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c">
+<primaryTopic href="http://purl.uniprot.org/uniprot/E9PX95">
+<exactMatch href="http://purl.uniprot.org/uniprot/E9PX95"/>
+<molecularWeight datatype="int">196020</molecularWeight>
+<inDataset href="http://purl.uniprot.org"/>
+<sequence>
+MEVLKKLKLLLWKNFILKRRKTLITLLEMLMPLLFCAIVLYLRLNSMPRKKSSTNYPAVDVSLLPVYFYNYPLKSKFQLAYIPSKSETLKAVTEVVEQTFAVDFEVLGFPSVPLFEDYIIKDPKSFYILVGIIFHHDFNSSNEPLPLVVKYDLRFSYVQRNFVSPPRHLFFQEEIEGWCTAFLYPPNLSQAPREFSYADGGNPGYNKEGFLAIQHAVDKAIMRHHAPKAALNMFKDLHVLVQRFPFGPHIQDPFLVILQNEFPLLLMLSFICVELIITNSVLSEKERKQKEYMSMMGVESWLHWVAWFITFFISVSITVSVMTVLFCTKINRVAVFRNSNPTLIFIFLMCFAIATIFFAFMMSTFFQRAHVGTVIGGTVFFFTYLPYMYITFSYHQRTYTQKILSCLFSNVAMATGVRFISLFEAEGTGIQWRNIGSVWGDFSFAQVLGMLLLDSFLYCLIAFLVESLFPRKFGIPKSWYIFAKKPVPEIPPLLNIGDPEKPSKGNFMQDEPTNQMNTIEIQHLYKVFYSGRSKRTAIRDLSMNLYKGQVTVLLGHNGAGKTTVCSVLTGLITPSKGHAYIHGCEISKDMVQIRKSLGWCPQHDILFDNFTVTDHLYFYGQLKGLSPQDCHEQTQEMLHLLGLKDKWNSRSKFLSGGMKRKLSIGIALIAGSKVLILDEPTSGLDSPSRRAIWDLLQQQKGDRTVLLTTHFMDEADLLGDRIAILAKGELQCCGSPSFLKQKYGAGYYMTIIKTPLCDTSKLSEVIYHHIPNAVLESNIGEEMIVTLPKKTIHRFEALFNDLELRQTELGISTFATSVTTMEEVFIRVCKLADPSTNVLTEKRHSLHPLPRHHRVPVDRIKCLHSGTFPVSTEQPMRLNTGFCLLCQQFYAMLLKKITYSRRNWMLVLSVQVLLPLAIIMLSLTFFNFKLRKLDNVPLELTLQTYGQTIVPFFIAENSHLDPQLSDDFVKMLVAAGQVPLRIQGSVEDFLLKKAKEAPEGFDKLYVVAASFEDVNNHTTVKALFNNQAYHSPSLALTLVDNLLFKLLSGANASITTTNYPQPQTAIEVSESILYQGPKGHYLVVNFLFGIAFLSSSFSILTVGEKSVKSKSLQFVSGVSTAVFWLSALLWDLISFLVPTLLLVLVFLWYKEEAFAHHESIPAVVLIMMLYGWAVIPLVYTVSFSFNTPGSACVKLVVMLTFLSISPVVLVTVTSEKDLGYTELSDSLDHIFLILPGHCLGMALSNLYYNFELKKFCSAKNLSDIDCNDVLEGYVVQENIYAWESLGIGKYLTALAVLGPVYITMLFLTEANAFYVLKSRLSGFFPSFWKEKSGMIFDVAEPEDEDVLEEAETIKRYLETLVKKNPLVVKEVSKVYKDKVPLLAVNKVSFVVKEEECFGLLGLNGAGKTSIFNMLTSEQPITSGDAFVKGFNIKSDIAKVRQWIGYCPEFDALLNFMTGREMLVMYARIRGIPECHIKACVDLILENLLMCVCADKLVKTYSGGNKRMLSTGIALVGEPAVILLDEPSTGMDPVARRLLWDTVERVRESGKTIVITSHSMEECEALCTRLAIMVQGQFKCLGSPQHLKSKFGISYSLQAKVRRKWQQQMLEEFKAFVDLTFPGSNLEDEHQNMLQYYLPGPNLSWAKVFSIMEQAKKDYMLEDYSISQLSLEDIFLNFTRPESSTKEQIQQEQAVLASPSPPSNSRPISSPPSRLSSPTPKPLPSPPPSEPILL
+</sequence>
+<mass datatype="int">196020</mass>
+<classifiedWith>
+<item href="http://purl.obolibrary.org/obo/GO_0016021"/>
+<item href="http://purl.uniprot.org/keywords/325"/>
+<item href="http://purl.uniprot.org/keywords/67"/>
+<item href="http://purl.uniprot.org/keywords/677"/>
+<item href="http://purl.uniprot.org/keywords/445"/>
+<item href="http://purl.uniprot.org/keywords/256"/>
+<item href="http://purl.uniprot.org/keywords/443"/>
+<item href="http://purl.obolibrary.org/obo/GO_0042626"/>
+<item href="http://purl.uniprot.org/keywords/963"/>
+<item href="http://purl.obolibrary.org/obo/GO_0006638"/>
+<item href="http://purl.obolibrary.org/obo/GO_0005783"/>
+<item href="http://purl.obolibrary.org/obo/GO_0005789"/>
+<item href="http://purl.uniprot.org/keywords/1133"/>
+<item href="http://purl.obolibrary.org/obo/GO_0005524"/>
+<item href="http://purl.uniprot.org/keywords/1185"/>
+<item href="http://purl.obolibrary.org/obo/GO_0006869"/>
+</classifiedWith>
+<Function_Annotation>
+Promotes cholesterol efflux from sperm which renders sperm capable of fertilization (PubMed:22237709). Has also been shown to decrease levels of intracellular esterified neutral lipids including cholesteryl esters, fatty acid esters and triacylglycerols (PubMed:15810880).
+</Function_Annotation>
+</primaryTopic>
+<activeLens>Default</activeLens>
+<linkPredicate href="http://www.w3.org/2004/02/skos/core#exactMatch"/>
+<extendedMetadataVersion href="http://heater.cs.man.ac.uk:3002/target?uri=http%3A%2F%2Fpurl.uniprot.org%2Funiprot%2FE9PX95&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c&_metadata=all%2Cviews%2Cformats%2Cexecution%2Cbindings%2Csite"/>
+<definition href="http://heater.cs.man.ac.uk:3002/api-config"/>
+</result>
 ```
 
