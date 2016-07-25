@@ -100,6 +100,24 @@ Now you should have three files:
 -rw-rw-r--  1 stain stain  47M Jul 25 14:17 uniref-reviewed%3Ayes+AND+published%3A%5B20160706+TO+-%5D.rdf.gz
 ```
 
+Don't let the small compressed sizes deceive you:
+
+```
+stain@biggiebuntu:~/Downloads/uniprot$ gunzip *
+ls -al
+
+stain@biggiebuntu:~/Downloads/uniprot$ ls -alh
+total 675M
+drwxrwxr-x 2 stain stain 4.0K Jul 25 15:07 .
+drwxr-xr-x 4 stain stain  12K Jul 25 14:42 ..
+-rw-rw-r-- 1 stain stain  78K Jul 25 14:12 uniparc-reviewed%3Ayes+AND+created%3A%5B20160601+TO+-%5D.rdf
+-rw-rw-r-- 1 stain stain  23M Jul 25 14:12 uniprot-reviewed%3Ayes+AND+created%3A%5B20160601+TO+-%5D.rdf
+-rw-rw-r-- 1 stain stain 652M Jul 25 14:17 uniref-reviewed%3Ayes+AND+published%3A%5B20160706+TO+-%5D.rdf
+```
+
+
+Note that you **do not need** to `gunzip` these files as Virtuoso can uncompress `.gz` directly (and newer versions even `.xz`). 
+
 Note that we used the filtering only for demonstration purposes, for instance the above do not include pre-existing entries that have since been modified, and also we only go one month back.  The full update with the [queries from the wiki page](https://github.com/openphacts/ops-platform-setup/blob/2.0.0/data-sources/README.md#uniprot-on-20151116-release-2015_11) should eventually end up with something like:
 
 ```
@@ -107,6 +125,8 @@ Note that we used the filtering only for demonstration purposes, for instance th
 -rw-rw-r-- 4 stain stain 4.5G Nov 16  2015 uniparc_20151116.rdf.xml.gz
 -rw-rw-r-- 4 stain stain 1.3G Nov 16  2015 uniref_20151116.rdf.xml.gz
 ```
+
+
 
 ## Dropping the old graph
 
@@ -155,7 +175,9 @@ stain@heater:~/data$ vi staging.sql
 ld_dir('/staging/uniprot' , '*.rdf.gz' , 'http://purl.uniprot.org' );
 ```
 
-Note that we changed the filename pattern `'*.nq.gz'` (which is used within the https://data.openphacts.org/ downloads) to ` '*.rdf.gz'` to match our filenames.  Remember that the first parameter is the path within the Docker container, and must start with `/staging`, as our `/home/stain/data` folder will appear as `/staging` within the container. 
+Note that we changed the filename pattern `'*.nq.gz'` (which is used within the https://data.openphacts.org/ downloads) to ` '*.rdf.gz'` to match our filenames.  (If your data is not compressed, don't include `.gz` here)
+
+Remember that the first parameter is the path within the Docker container, and must start with `/staging`, as our `/home/stain/data` folder will appear as `/staging` within the container. 
 
 **Tip**: Be careful about filename case as Linux is case-sensitive - keeping it lowercase is easiest.
 
@@ -202,4 +224,61 @@ Starting RDF loader 8
 
 The number of loader threads depend on the number of CPU cores, which generally significantly speed up loading, but in this case there's only 3 files, so in effect only three loader threads will be active.   If you are preparing another RDF data source for loading with Virtuoso, then it's generally advisable to have many smaller RDF files (e.g. 10 MB each) than a single large file.
 
+
+While this is loading, we can peek inside to have a look at what's going on in a second window:
+
+```
+stain@heater:~$ docker ps
+CONTAINER ID        IMAGE                                 COMMAND                  CREATED             STATUS              PORTS                              NAMES
+d3587a04eba5        stain/virtuoso                        "/docker-entrypoint.s"   4 minutes ago       Up 4 minutes        1111/tcp, 8890/tcp                 modest_lichterman
+
+root@d3587a04eba5:/virtuoso# ls -alh
+total 111G
+drwxr-xr-x  2 root root  36K Jul 25 13:49 .
+drwxr-xr-x 50 root root 4.0K Jul 25 13:49 ..
+-rw-r--r--  1 root root    0 Jun 16 15:13 .loaded
+-rw-r--r--  1 root root 6.0M Jul 25 13:47 virtuoso-temp.db
+-rw-r--r--  1 root root 111G Jul 25 13:49 virtuoso.db
+-rw-r--r--  1 root root   12 Jul 25 13:47 virtuoso.lck
+-rw-r--r--  1 root root  69K Jul 25 13:52 virtuoso.log
+-rw-r--r--  1 root root    0 Jul  4 12:59 virtuoso.pxa
+-rw-r--r--  1 root root 1022 Jul 25 13:49 virtuoso.trx
+```
+
+We'll inspect the loader status in the [DB.DBA.load_list](http://virtuoso.openlinksw.com/dataspace/doc/dav/wiki/Main/VirtBulkRDFLoader) table:
+
+```
+root@d3587a04eba5:~# isql
+OpenLink Interactive SQL (Virtuoso), version 0.9849b.
+Type HELP; for help and EXIT; to exit.
+
+SQL> select * from DB.DBA.load_list WHERE ll_file LIKE '/staging/uniprot/u%';
+ll_file                                                                           ll_graph                                                                          ll_state    ll_started           ll_done              ll_host     ll_work_time  ll_error
+VARCHAR NOT NULL                                                                  VARCHAR                                                                           INTEGER     TIMESTAMP            TIMESTAMP            INTEGER     INTEGER     VARCHAR
+_______________________________________________________________________________
+
+/staging/uniprot/uniparc-reviewed%3Ayes+AND+created%3A%5B20160601+TO+-%5D.rdf.gz  http://purl.uniprot.org                                                           2           2016.7.25 13:49.46 802045000  2016.7.25 13:50.45 238954000  0           NULL        NULL
+/staging/uniprot/uniprot-reviewed%3Ayes+AND+created%3A%5B20160601+TO+-%5D.rdf.gz  http://purl.uniprot.org                                                           1           2016.7.25 13:49.46 802045000  NULL                 0           NULL        NULL
+/staging/uniprot/uniref-reviewed%3Ayes+AND+published%3A%5B20160706+TO+-%5D.rdf.gz  http://purl.uniprot.org                                                           1           2016.7.25 13:49.46 802591000  NULL                 0           NULL        NULL
+
+3 Rows. -- 5 msec.
+
+```
+
+> The `ll_state` field can have three values: 
+> * `0` indicating the data set is to be loaded
+> * `1` the data set load is in progress
+> * `2` the data set load is complete
+
+(_adapted from http://virtuoso.openlinksw.com/dataspace/doc/dav/wiki/Main/VirtBulkRDFLoader _)
+
+This table is interesting if you have many larger files, as it shows how far you got, however not how far Virtuoso got by loading a particular file.
+
+If you are bored loading a large set, you can have a look at the triple count, but remember this can also take some time to calculate:
+
+```
+SQL> SPARQL SELECT COUNT (*) WHERE { GRAPH <http://purl.uniprot.org> { ?s ?p ?o . } } ; 
+```
+
+Note that when data loading finishes, the `staging.sh` script will force a `commit`, then shutdown the Virtuoso server, meaning your `isql` shell will die.
 
