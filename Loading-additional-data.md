@@ -132,7 +132,48 @@ The easiest way to load data into Virtuoso with Docker is to use the [staging sc
 
 This script assumes the data to be loaded is in the [Docker volume](https://docs.docker.com/engine/tutorials/dockervolumes/) `/staging` (mapped from the local file system), and that the Virtuoso store is in `/virtuoso`. A file `staging.sql` should be in the top-level of the mapped `/staging` folder.
 
-So in our case the data to load is already in `/home/stain/data`.
+So in our case the data to load is already in `/home/stain/data` in the `uniprot` subfolder:
 
-**Important**: We must shutdown the running `ops-virtuoso` instance before we run the staging script. The reason is that the script runs in a separate Docker container and needs full access to its `/virtuoso`.
+```
+stain@heater:~/data$ ls -al uniprot/
+total 51204
+drwxrwxr-x 2 stain stain     4096 Jul 25 14:36 .
+drwxrwxr-x 3 stain stain     4096 Jul 25 14:37 ..
+-rw-rw-r-- 1 stain stain    17547 Jul 25 14:36 uniparc-reviewed%3Ayes+AND+created%3A%5B20160601+TO+-%5D.rdf.gz
+-rw-rw-r-- 1 stain stain  3156208 Jul 25 14:36 uniprot-reviewed%3Ayes+AND+created%3A%5B20160601+TO+-%5D.rdf.gz
+-rw-rw-r-- 1 stain stain 49242276 Jul 25 14:36 uniref-reviewed%3Ayes+AND+published%3A%5B20160706+TO+-%5D.rdf.gz
+```
+
+We'll create our `data/staging.sql` file by modifying the relevant lines from
+[ops-docker's staging.sql](https://github.com/openphacts/ops-docker/blob/master/openphacts-rdf/staging.sql)
+
+```shell
+stain@heater:~/data$ vi staging.sql 
+```
+
+```sql
+ld_dir('/staging/uniprot' , '*.rdf.gz' , 'http://purl.uniprot.org' );
+```
+
+Note that we changed the filename pattern `'*.nq.gz'` (which is used within the https://data.openphacts.org/ downloads) to ` '*.rdf.gz'` to match our filenames.  Remember that the first parameter is the path within the Docker container, and must start with `/staging`, as our `/home/stain/data` folder will appear as `/staging` within the container. 
+
+**Tip**: Be careful about filename case as Linux is case-sensitive - keeping it lowercase is easiest.
+
+**Note:** note that most of the graph names used in Open PHACTS do NOT include the trailing `/`.
+
+### Parsing the RDF
+
+Now that our data is ready to be loaded by Virtuoso, we are going to:
+
+* Shut down `ops-virtuoso`
+* Run the bulk loading script from our mapped `/staging`
+* Restart `ops-virtuoso`
+* Inspect by SPARQ to verify the load was complete
+* Verify the API still works
+
+**Important**: You **must shutdown** the running `ops-virtuoso` instance before we run the staging script. The reason is that the script runs in a separate Docker container and needs full exclusive access to its `/virtuoso`.
+
+```
+stain@heater:~/data$ sudo docker stop ops-virtuoso
+```
 
