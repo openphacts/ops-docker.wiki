@@ -278,7 +278,11 @@ If you are bored loading a large set, you can have a look at the triple count, b
 
 ```
 SQL> SPARQL SELECT COUNT (*) WHERE { GRAPH <http://purl.uniprot.org> { ?s ?p ?o . } } ; 
+_______________________________________________________________________________
+1131508309
 ```
+
+(`321875` more than what we started with)
 
 Note that when data loading finishes, the `staging.sh` script will force a `commit`, then shutdown the Virtuoso server, meaning your `isql` shell will die.
 
