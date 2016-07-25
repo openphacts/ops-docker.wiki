@@ -660,6 +660,8 @@ Promotes cholesterol efflux from sperm which renders sperm capable of fertilizat
 
 ## Identity mapping
 
+**NOTE**: This section is a DRAFT that is not yet complete.
+
 When we add new data to Open PHACTS, that will usually come with new URIs. One great advantage of the Open PHACTS platform is that it performs identity mapping, so if we [ask the Identity Mapping Service](http://heater.cs.man.ac.uk:3004/QueryExpander/mapUri?Uri=http%3A%2F%2Fwww.uniprot.org%2Funiprot%2FP01189&lensUri=http%3A%2F%2Fopenphacts.org%2Fspecs%2F%2FLens%2FDefault&Pattern+Filter=&overridePredicateURI=&format=text%2Fhtml) (IMS) about http://www.uniprot.org/uniprot/P01189 - we get also related identifiers including:
 
 * http://identifiers.org/drugbankv4.target/BE0000947
@@ -708,3 +710,121 @@ Different linksets are downloaded or created in different ways, for instance the
 
 Many of the [linksets](https://github.com/openphacts/?utf8=%E2%9C%93&query=linkset) have a corresponding GitHub repository, in this case https://github.com/openphacts/ops-uniprot-linksets which has a series of [sparql queries](https://github.com/openphacts/ops-uniprot-linksets/tree/master/sparql) together with the resulting linksets [void metadata](https://github.com/openphacts/ops-uniprot-linksets/tree/master/void).
 
+In this case we can regenerate the unigene linkset by running the [uniprot unigene query](https://github.com/openphacts/ops-uniprot-linksets/blob/master/sparql/uniprot_unigene.sparql) against our updated SPARQL endpoint on the equivalent of http://heater.cs.man.ac.uk:3003/sparql
+
+We'll need to download the result to the server.
+
+**TODO**
+
+and then update and add the [corresponding VoID](https://github.com/openphacts/ops-uniprot-linksets/blob/master/void/uniprot_unigene_ls_void.ttl)
+
+For simpler loading, the void info can be added to the top or bottom of the Turtle file.
+
+**TODO**
+
+We're good guys, so we'll update the metadata.
+
+For `tripleCount`:
+
+```
+stain@biggiebuntu:~/src/ops/ops-uniprot-linksets/data$ grep purl.uniprot.org/unigene uniprot_unigene.ttl | wc -l
+104809
+```
+
+**TODO**: count with Jena `riot`
+
+**TODO**: cat void and data
+
+```
+stain@biggiebuntu:~/src/ops/ops-uniprot-linksets/data$ cat ../void/uniprot_unigene_ls_void.ttl uniprot_unigene.ttl | gzip > uniprot_unigene.ttl.gz 
+scp uniprot_unigene.ttl.gz heater.cs.man.ac.uk:data
+```
+
+**TODO**: https://github.com/openphacts/queryExpander/tree/master/docker#data-loading
+
+```
+stain@heater:~/data/linksets$ gunzip uniprot_unigene.ttl.gz 
+stain@heater:~/data/linksets$ ls -al
+total 6860
+drwxrwxr-x 2 stain stain    4096 Jul 25 17:01 .
+drwxrwxr-x 5 stain stain    4096 Jul 25 17:00 ..
+-rw-rw-r-- 1 stain stain 7015594 Jul 25 16:58 uniprot_unigene.ttl
+```
+
+```
+vi load.xml
+```
+
+```xml
+<loadSteps>
+  <linkset>file:///staging/linksets/uniprot_unigene.ttl</linkset>
+</loadSteps>
+```
+
+
+```
+docker run --link ops-mysql:mysql -v /home/stain/data:/staging openphacts/identitymappingservice loader file:///staging/load.xml
+
+(..)
+FullName mismatch for M BridgeDb has MGI while miriam uses Mouse Genome Database
+Regex patterns do not match for http://www.ebi.ac.uk/miriam/main/collections/MIR:00000039 was ^((AC|AP|NC|NG|NM|NP|NR|NT|NW|XM|XP|XR|YP|ZP)_\d+|(NZ\_[A-Z]{4}\d+))(\.\d+)?$ but BridgeBD has ^(NC|AC|NG|NT|NW|NZ|NM|NR|XM|XR|NP|AP|XP|ZP)_\d+$
+FullName mismatch for Tb BridgeDb has TubercuList while miriam uses MycoBrowser tuberculosis
+Alternative mismatch for Tb BridgeDb has TubercuList while miriam uses MycoBrowser tuberculosis
+Regex patterns do not match for http://www.ebi.ac.uk/miriam/main/collections/MIR:00000216 was ^Rv\d{4}(A|B|c)?$ but BridgeBD has Rv\d{4}(A|B|c|\.\d)?
+FullName mismatch for Gg BridgeDb has Gramene Genes DB while miriam uses Gramene genes
+Alternative mismatch for Gg BridgeDb has Gramene Genes while miriam uses Gramene genes
+(..)
+Loaded file local.properties using CATALINA_HOME from /usr/local/tomcat/conf/BridgeDb/local.properties
+
+Load 1 linksets plus their transdatives
+```
+
+Now that the linkset has been loaded, let's have a look again at the [UniGene mappings](http://heater.cs.man.ac.uk:3004/QueryExpander/SourceTargetInfos?sourceCode=U&lensUri=All) - which now include [a new mapping set](http://heater.cs.man.ac.uk:3004/QueryExpander/mappingSet/240) from file:///staging/linksets/uniprot_unigene.ttl 
+
+(Note, obviously this `file:///staging` source URL won't work outside the IMS Docker container - you can put the linksets on your own http server or GitHub and use `http://` urls in `load.xml` instead)
+
+
+And now let's see if http://purl.uniprot.org/unigene/Mm.328842 [includes our new Uniprot identifier](http://heater.cs.man.ac.uk:3004/QueryExpander/mapUri?Uri=http%3A%2F%2Fpurl.uniprot.org%2Funigene%2FMm.328842&lensUri=http%3A%2F%2Fopenphacts.org%2Fspecs%2F%2FLens%2FDefault&Pattern+Filter=&overridePredicateURI=&format=text%2Fhtml) `E9PX95`:
+
+
+> Ensembl ENSMUSG00000035435
+> * http://identifiers.org/ensembl/ENSMUSG00000035435
+> Entrez Gene 381072
+> ..
+> Uniprot-TrEMB E9PX95
+> * http://identifiers.org/uniprot/E9PX95
+> ..
+
+This should mean that now we can look up the Ensembl URI http://identifiers.org/ensembl/ENSMUSG00000035435 and get a [transitive link](http://heater.cs.man.ac.uk:3004/QueryExpander/mapUri?Uri=http%3A%2F%2Fidentifiers.org%2Fensembl%2FENSMUSG00000035435&lensUri=http%3A%2F%2Fopenphacts.org%2Fspecs%2F%2FLens%2FDefault&Pattern+Filter=&overridePredicateURI=&format=text%2Fhtml) to Uniprot `E9PX95`.
+
+**FIXME**: The above is actually loaded from earlier ensembl linkset http://heater.cs.man.ac.uk:3004/QueryExpander/mappingSet/113 ..
+
+**TODO**: Example API usage with ensembl (?) URI
+
+https://beta.openphacts.org/2.1/target?uri=http%3A%2F%2Fpurl.uniprot.org%2Funigene%2FMm.328842&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c
+
+
+http://heater.cs.man.ac.uk:3002/target?uri=http%3A%2F%2Fpurl.uniprot.org%2Funigene%2FMm.328842&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c
+
+```xml
+<primaryTopic href="http://purl.uniprot.org/unigene/Mm.328842">
+<exactMatch href="http://purl.uniprot.org/uniprot/E9PX95">
+<molecularWeight datatype="int">196020</molecularWeight>
+<inDataset href="http://purl.uniprot.org"/>
+<sequence>
+MEVLKKLKLLLWKNFILKRRKTLITLLEMLMPLLFCAIVLYLRLNSMPRKKSSTNYPAVDVSLLPVYFYNYPLKSKFQLAYIPSKSETLKAVTEVVEQTFAVDFEVLGFPSVPLFEDYIIKDPKSFYILVGIIFHHDFNSSNEPLPLVVKYDLRFSYVQRNFVSPPRHLFFQEEIEGWCTAFLYPPNLSQAPREFSYADGGNPGYNKEGFLAIQHAVDKAIMRHHAPKAALNMFKDLHVLVQRFPFGPHIQDPFLVILQNEFPLLLMLSFICVELIITNSVLSEKERKQKEYMSMMGVESWLHWVAWFITFFISVSITVSVMTVLFCTKINRVAVFRNSNPTLIFIFLMCFAIATIFFAFMMSTFFQRAHVGTVIGGTVFFFTYLPYMYITFSYHQRTYTQKILSCLFSNVAMATGVRFISLFEAEGTGIQWRNIGSVWGDFSFAQVLGMLLLDSFLYCLIAFLVESLFPRKFGIPKSWYIFAKKPVPEIPPLLNIGDPEKPSKGNFMQDEPTNQMNTIEIQHLYKVFYSGRSKRTAIRDLSMNLYKGQVTVLLGHNGAGKTTVCSVLTGLITPSKGHAYIHGCEISKDMVQIRKSLGWCPQHDILFDNFTVTDHLYFYGQLKGLSPQDCHEQTQEMLHLLGLKDKWNSRSKFLSGGMKRKLSIGIALIAGSKVLILDEPTSGLDSPSRRAIWDLLQQQKGDRTVLLTTHFMDEADLLGDRIAILAKGELQCCGSPSFLKQKYGAGYYMTIIKTPLCDTSKLSEVIYHHIPNAVLESNIGEEMIVTLPKKTIHRFEALFNDLELRQTELGISTFATSVTTMEEVFIRVCKLADPSTNVLTEKRHSLHPLPRHHRVPVDRIKCLHSGTFPVSTEQPMRLNTGFCLLCQQFYAMLLKKITYSRRNWMLVLSVQVLLPLAIIMLSLTFFNFKLRKLDNVPLELTLQTYGQTIVPFFIAENSHLDPQLSDDFVKMLVAAGQVPLRIQGSVEDFLLKKAKEAPEGFDKLYVVAASFEDVNNHTTVKALFNNQAYHSPSLALTLVDNLLFKLLSGANASITTTNYPQPQTAIEVSESILYQGPKGHYLVVNFLFGIAFLSSSFSILTVGEKSVKSKSLQFVSGVSTAVFWLSALLWDLISFLVPTLLLVLVFLWYKEEAFAHHESIPAVVLIMMLYGWAVIPLVYTVSFSFNTPGSACVKLVVMLTFLSISPVVLVTVTSEKDLGYTELSDSLDHIFLILPGHCLGMALSNLYYNFELKKFCSAKNLSDIDCNDVLEGYVVQENIYAWESLGIGKYLTALAVLGPVYITMLFLTEANAFYVLKSRLSGFFPSFWKEKSGMIFDVAEPEDEDVLEEAETIKRYLETLVKKNPLVVKEVSKVYKDKVPLLAVNKVSFVVKEEECFGLLGLNGAGKTSIFNMLTSEQPITSGDAFVKGFNIKSDIAKVRQWIGYCPEFDALLNFMTGREMLVMYARIRGIPECHIKACVDLILENLLMCVCADKLVKTYSGGNKRMLSTGIALVGEPAVILLDEPSTGMDPVARRLLWDTVERVRESGKTIVITSHSMEECEALCTRLAIMVQGQFKCLGSPQHLKSKFGISYSLQAKVRRKWQQQMLEEFKAFVDLTFPGSNLEDEHQNMLQYYLPGPNLSWAKVFSIMEQAKKDYMLEDYSISQLSLEDIFLNFTRPESSTKEQIQQEQAVLASPSPPSNSRPISSPPSRLSSPTPKPLPSPPPSEPILL
+</sequence>
+<mass datatype="int">196020</mass>
+<!-- .. -->
+```
+
+https://beta.openphacts.org/2.1/target?uri=http%3A%2F%2Fidentifiers.org%2Fensembl%2FENSMUSG00000035435&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c
+
+https://beta.openphacts.org/2.1/mapUri?Uri=http%3A%2F%2Fidentifiers.org%2Fensembl%2FENSMUSG00000035435&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c
+
+http://heater.cs.man.ac.uk:3002/target?uri=http%3A%2F%2Fidentifiers.org%2Fensembl%2FENSMUSG00000035435&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c
+
+We have now also 'activated' a dormant Uniprot link from Ensembl.
+
+
+**TODO**: Write up
