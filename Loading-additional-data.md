@@ -658,3 +658,53 @@ Promotes cholesterol efflux from sperm which renders sperm capable of fertilizat
 </result>
 ```
 
+## Identity mapping
+
+When we add new data to Open PHACTS, that will usually come with new URIs. One great advantage of the Open PHACTS platform is that it performs identity mapping, so if we [ask the Identity Mapping Service](http://heater.cs.man.ac.uk:3004/QueryExpander/mapUri?Uri=http%3A%2F%2Fwww.uniprot.org%2Funiprot%2FP01189&lensUri=http%3A%2F%2Fopenphacts.org%2Fspecs%2F%2FLens%2FDefault&Pattern+Filter=&overridePredicateURI=&format=text%2Fhtml) (IMS) about http://www.uniprot.org/uniprot/P01189 - we get also related identifiers including:
+
+* http://identifiers.org/drugbankv4.target/BE0000947
+* http://identifiers.org/ensembl/ENSG00000115138
+* http://bio2rdf.org/genbank:AAA35799
+* http://identifiers.org/nextprot/NX_P01189
+
+This mapping means that any of these URIs can be used instead of the original uniprot URL in the Open PHACTS API calls, e.g. asking `/target` about [genbank:AAA35799](https://beta.openphacts.org/2.1/target?uri=http%3A%2F%2Fbio2rdf.org%2Fgenbank%3AAAA35799&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c) includes the Uniprot information:
+
+```xml
+<exactMatch href="http://purl.uniprot.org/uniprot/P01189">
+<molecularWeight datatype="int">29424</molecularWeight>
+<inDataset href="http://purl.uniprot.org"/>
+<sequence>
+MPRSCCSRSGALLLALLLQASMEVRGWCLESSQCQDLTTESNLLECIRACKPDLSAETPMFPGNGDEQPLTENPRKYVMGHFRWDRFGRRNSSSSGSSGAGQKREDVSAGEDCGPLPEGGPEPRSDGAKPGPREGKRSYSMEHFRWGKPVGKKRRPVKVYPNGAEDESAEAFPLEFKRELTGQRLREGDGPDGPADDGAGAQADLEHSLLVAAEKKDEGPYRMEHFRWGSPPKDKRYGGFMTSEKSQTPLVTLFKNAIIKNAYKKGE
+</sequence>
+<organism href="http://purl.uniprot.org/taxonomy/9606"/>
+<!-- .. -->
+```
+
+But in order for IMS to do this, it needs to be loaded with [linksets](http://ops2.few.vu.nl/QueryExpander/SourceInfos?lensUri=All).  Now we have updated the Uniprot RDF data in Virtuoso, but we have not provided new linksets to IMS - let's try with the new identifier http://purl.uniprot.org/uniprot/E9PX95 - [IMS only shows self-mappings](http://ops2.few.vu.nl/QueryExpander/mapUri?Uri=http%3A%2F%2Fpurl.uniprot.org%2Funiprot%2FE9PX95&lensUri=http%3A%2F%2Fopenphacts.org%2Fspecs%2F%2FLens%2FDefault&Pattern+Filter=&overridePredicateURI=&format=text%2Fhtml):
+
+> UniProt Isoform: [E9PX95](http://purl.uniprot.org/uniprot/E9PX95)
+> * http://purl.uniprot.org/uniprot/E9PX95
+> * http://www.uniprot.org/uniparc/?query=E9PX95
+> * http://identifiers.org/uniprot.isoform/E9PX95
+> * http://info.identifiers.org/uniprot.isoform/E9PX95
+> * http://www.uniprot.org/uniprot/E9PX95
+> * This is an automatic mapping to alternative equals URIs
+
+
+
+However we can see in from the earlier `DESCRIBE` that the Uniprot data include database cross-references, e.g. to [Unigene](http://purl.uniprot.org/unigene/Mm.328842) and [Ensembl](http://purl.uniprot.org/ensembl/ENSMUST00000039324):
+
+```turtle
+ns1:E9PX95	rdfs:seeAlso	
+		<http://purl.uniprot.org/unigene/Mm.328842> .
+
+@prefix ns6:	<http://purl.uniprot.org/ensembl/> .
+ns1:E9PX95	rdfs:seeAlso	ns6:ENSMUST00000039324 .
+
+```
+
+
+Different linksets are downloaded or created in different ways, for instance the [mapping from Uniprot to UniGene](http://ops2.few.vu.nl/QueryExpander/mappingSet?sourceCode=S&targetCode=U) is loaded from [uniprot_unigene.ttl.gz](https://data.openphacts.org/free/2.1/ims/linksets/uniprot/uniprot_unigene.ttl.gz).
+
+Many of the [linksets](https://github.com/openphacts/?utf8=%E2%9C%93&query=linkset) have a corresponding GitHub repository, in this case https://github.com/openphacts/ops-uniprot-linksets which has a series of [sparql queries](https://github.com/openphacts/ops-uniprot-linksets/tree/master/sparql) together with the resulting linksets [void metadata](https://github.com/openphacts/ops-uniprot-linksets/tree/master/void).
+
