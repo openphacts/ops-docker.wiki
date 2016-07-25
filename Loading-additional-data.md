@@ -108,3 +108,13 @@ Note that we used the filtering only for demonstration purposes, for instance th
 
 ## Staging the data
 
+Now we need to move the data to be available from within Virtuoso's Docker container. If you have downloaded the files on a different computer, you need to first transfer them to your Open PHACTS server:
+
+    cd ~/Downloads
+    ls -al uni*gz  # Should just be 3 files made just now     
+    ssh heater.cs.man.ac.uk mkdir -p data
+    scp uni*gz heater.cs.man.ac.uk:data/
+   
+The easiest way to load data into Virtuoso with Docker is to use the [staging script](https://github.com/stain/virtuoso-docker#staging).
+
+This 
