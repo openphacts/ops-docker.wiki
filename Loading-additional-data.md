@@ -72,8 +72,39 @@ This filters to only include the the Swiss-prot manually reviewed entries of Uni
 | Data source | Reviewed | Unreviewed | Total | 
 | ----------- | -------- | ---------- | ----- |
 | [uniprot](http://www.uniprot.org/uniprot/) |  [551,705](http://www.uniprot.org/uniprot/?query=*&fil=reviewed%3Ayes) | [65,378,749 ](http://www.uniprot.org/uniprot/?query=*&fil=reviewed%3Ano) | [65,930,454](http://www.uniprot.org/uniprot/?query=*&fil=)
-| [uniparc](http://www.uniprot.org/uniparc/) |  [551,705](http://www.uniprot.org/uniparc/?query=*&fil=reviewed%3Ayes) | [65,378,749 ](http://www.uniprot.org/uniparc/?query=*&fil=reviewed%3Ano) | [65,930,454](http://www.uniprot.org/uniparc/?query=*&fil=)
-| [uniref](http://www.uniprot.org/uniref/) |  [551,705](http://www.uniprot.org/uniprot/?query=*&fil=reviewed%3Ayes) | [65,378,749 ](http://www.uniprot.org/uniref/?query=*&fil=reviewed%3Ano) | [65,930,454](http://www.uniprot.org/uniref/?query=*&fil=)
+| [uniparc](http://www.uniprot.org/uniparc/) |  [503,157](http://www.uniprot.org/uniparc/?query=*&fil=reviewed%3Ayes) | [123,735,183](http://www.uniprot.org/uniparc/?query=*&fil=reviewed%3Ano) | [ 124,238,340](http://www.uniprot.org/uniparc/?query=*&fil=)
+| [uniref](http://www.uniprot.org/uniref/) |  [952,465](http://www.uniprot.org/uniref/?query=*&fil=reviewed%3Ayes) | [143,351,546](http://www.uniprot.org/uniref/?query=*&fil=reviewed%3Ano) | [144,304,011](http://www.uniprot.org/uniref/?query=*&fil=)
+
+For each of these queries you will see there's a **Download** button, from where you select:
+
+* Download all (551705)
+* Format: RDF/XML
+* Compressed
 
 
+For the purpose of this tutorial we will modify the query to download only the entries created in the last month. You can similarly modify the queries to only load a particular species, etc.
+
+* http://www.uniprot.org/uniprot/?query=reviewed%3Ayes+AND+created%3A%5B20160601+TO+*%5D&sort=score
+* http://www.uniprot.org/uniparc/?query=reviewed%3Ayes+AND+created%3A%5B20160601+TO+*%5D&sort=score
+* http://www.uniprot.org/uniref/?query=reviewed%3Ayes+AND+published%3A%5B20160601+TO+*%5D&sort=score
+
+(Note: `uniref` used the column `published` rather than `created`, but as that still gives `267,624` hits, for demonstration purposes we artificially limit this to also [filter on 100% identity](http://www.uniprot.org/uniref/?query=reviewed:yes%20published:[20160601%20TO%20*]&fil=identity:1.0&sort=score))
+
+Now you should have three files:
+
+```
+-rw-rw-r--  1 stain stain  18K Jul 25 14:12 uniparc-reviewed%3Ayes+AND+created%3A%5B20160601+TO+-%5D.rdf.gz
+-rw-rw-r--  1 stain stain 3.1M Jul 25 14:12 uniprot-reviewed%3Ayes+AND+created%3A%5B20160601+TO+-%5D.rdf.gz
+-rw-rw-r--  1 stain stain  47M Jul 25 14:17 uniref-reviewed%3Ayes+AND+published%3A%5B20160706+TO+-%5D.rdf.gz
+```
+
+Note that we used the filtering only for demonstration purposes, for instance the above do not include pre-existing entries that have since been modified, and also we only go one month back.  The full update with the [queries from the wiki page](https://github.com/openphacts/ops-platform-setup/blob/2.0.0/data-sources/README.md#uniprot-on-20151116-release-2015_11) should eventually end up with something like:
+
+```
+-rw-rw-r-- 4 stain stain 2.2G Nov 16  2015 swissprot_20151116.rdf.xml.gz
+-rw-rw-r-- 4 stain stain 4.5G Nov 16  2015 uniparc_20151116.rdf.xml.gz
+-rw-rw-r-- 4 stain stain 1.3G Nov 16  2015 uniref_20151116.rdf.xml.gz
+```
+
+## Staging the data
 
