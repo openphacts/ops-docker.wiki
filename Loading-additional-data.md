@@ -16,16 +16,16 @@ SELECT COUNT(*) WHERE {
 
 The query might take some seconds to execute the first time if the Virtuoso server has recently been restarted.
 
-| count?  |
-| ------- |
-| 1234    |
+| count?     |
+| ---------- |
+| 1131186434 |
 
 ## Overview
 
 In short, updating a data source consists of:
 
 1. Download/generate the updated RDF data
-2. Drop the old GRAPH
+2. Drop the old GRAPH (if replacing)
 3. Load RDF into Virtuoso  (NOTE: this could take several hours or even days)
 4. Download/generate any updated linksets
 5. Load updated linksets to Identity Mapping Service
@@ -106,15 +106,31 @@ Note that we used the filtering only for demonstration purposes, for instance th
 -rw-rw-r-- 4 stain stain 1.3G Nov 16  2015 uniref_20151116.rdf.xml.gz
 ```
 
+## Dropping the old graph
+
+If we are replacing an existing graph, then we would generally want to [DROP GRAPH](http://virtuoso.openlinksw.com/dataspace/doc/dav/wiki/Main/VirtTipsAndTricksDROPSilentGraph) to remove the old named graph and keep the other graphs which you are not replaced, as doing a full reload of all the sources from RDF can be quite time consuming. 
+
+Note that for large graphs as in Open PHACTS, dropping a graph in Virtuoso can also be time consuming (sometimes slower than loading the new graph!)
+
+
+
+
 ## Staging the data
 
 Now we need to move the data to be available from within Virtuoso's Docker container. If you have downloaded the files on a different computer, you need to first transfer them to your Open PHACTS server:
 
     cd ~/Downloads
-    ls -al uni*gz  # Should just be 3 files made just now     
+    mkdir uniprot    
+ls -al uni*gz  # Should just be 3 files made just now
+     
     ssh heater.cs.man.ac.uk mkdir -p data
-    scp uni*gz heater.cs.man.ac.uk:data/
+    scp -r uniprot/ heater.cs.man.ac.uk:data/
    
-The easiest way to load data into Virtuoso with Docker is to use the [staging script](https://github.com/stain/virtuoso-docker#staging).
+The easiest way to load data into Virtuoso with Docker is to use the [staging script](https://github.com/stain/virtuoso-docker#staging) - which automates using Virtuoso [RDF Bulk loading](http://virtuoso.openlinksw.com/dataspace/doc/dav/wiki/Main/VirtBulkRDFLoader) feature (`ld_dir` and `rdf_loader_run`).
 
-This 
+This script assumes the data to be loaded is in the [Docker volume](https://docs.docker.com/engine/tutorials/dockervolumes/) `/staging` (mapped from the local file system), and that the Virtuoso store is in `/virtuoso`. A file `staging.sql` should be in the top-level of the mapped `/staging` folder.
+
+So in our case the data to load is already in `/home/stain/data`.
+
+**Important**: We must shutdown the running `ops-virtuoso` instance before we run the staging script. The reason is that the script runs in a separate Docker container and needs full access to its `/virtuoso`.
+
