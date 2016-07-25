@@ -177,3 +177,29 @@ Now that our data is ready to be loaded by Virtuoso, we are going to:
 stain@heater:~/data$ sudo docker stop ops-virtuoso
 ```
 
+Next we'll start the bulk loading [staging script](https://github.com/stain/virtuoso-docker#staging), using the `ops-virtuosodata` data volume, in addition to the volume `/home/stain/data` mapped as `/staging` (read-only).
+
+```
+stain@heater:~/data$ docker run -v /home/stain/data:/staging:ro --volumes-from ops-virtuosodata -it stain/virtuoso staging.sh
+ * Starting Virtuoso Open Source Edition 7.2  virtuoso-opensource-7                                                                                                                                                                                                                       
+```
+
+Note that starting Virtuoso might take some time before you should see:
+
+```
+Configuring SPARQL
+Populating from /staging/staging.sql
+Starting 7 rdf_loader_runs
+Starting RDF loader 1
+Starting RDF loader 2
+Starting RDF loader 3
+Starting RDF loader 4
+Starting RDF loader 5
+Starting RDF loader 6
+Starting RDF loader 7
+Starting RDF loader 8
+```
+
+The number of loader threads depend on the number of CPU cores, which generally significantly speed up loading, but in this case there's only 3 files, so in effect only three loader threads will be active.   If you are preparing another RDF data source for loading with Virtuoso, then it's generally advisable to have many smaller RDF files (e.g. 10 MB each) than a single large file.
+
+
