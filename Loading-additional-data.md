@@ -140,7 +140,12 @@ Note that we used the filtering only for demonstration purposes, for instance th
 
 If we are replacing an existing graph, then we would generally want to [DROP GRAPH](http://virtuoso.openlinksw.com/dataspace/doc/dav/wiki/Main/VirtTipsAndTricksDROPSilentGraph) to remove the old named graph and keep the other graphs which you are not replaced, as doing a full reload of all the sources from RDF can be quite time consuming. 
 
-Note that for large graphs as in Open PHACTS, dropping a graph in Virtuoso can also be time consuming (sometimes slower than loading the new graph!)
+Note that for large graphs as in Open PHACTS, dropping a graph in Virtuoso can also be time consuming (sometimes slower than loading the new graph!) and require a large amount of memory. The Virtuoso FAQ [How can I delete graphs containing large numbers of triples from the Virtuoso Quad Store?](http://virtuoso.openlinksw.com/dataspace/doc/dav/wiki/Main/VirtTipsAndTricksGuideDeleteLargeGraphs) recommends to do this outside a transaction, e.g. with `isql`:
+
+```sql
+log_enable(3,1);
+SPARQL CLEAR GRAPH  <graph-name>; 
+```
 
 
 
