@@ -166,7 +166,7 @@ So let's say we find the [bioassay datasource](https://github.com/openphacts/ops
 
 We'll check first how much we'll be deleting (to be sure we got the right graph name):
 
-```
+```sparql
 SQL> SPARQL SELECT COUNT(*) WHERE { GRAPH <http://www.bioassayontology.org> { ?s ?p ?o } };
 Type the rest of statement, end with a semicolon (;)> ;
 callret-0
@@ -178,7 +178,7 @@ _______________________________________________________________________________
 
 The number should roughly match the data sources table. Next we'll delete it:
 
-```
+```sql
 SQL> log_enable(3,1);
 Connected to OpenLink Virtuoso
 Driver: 07.20.3215 OpenLink Virtuoso ODBC Driver
@@ -210,12 +210,14 @@ For demonstration purposes the above deletes one of the smaller graph, for a gra
 
 Now we need to move the data to be available from within Virtuoso's Docker container. If you have downloaded the files on a different computer, you need to first transfer them to your Open PHACTS server:
 
+```shell
     cd ~/Downloads
     mkdir uniprot    
-ls -al uni*gz  # Should just be 3 files made just now
+    ls -al uni*gz  # Should just be 3 files made just now
      
     ssh heater.cs.man.ac.uk mkdir -p data
     scp -r uniprot/ heater.cs.man.ac.uk:data/
+```
    
 The easiest way to load data into Virtuoso with Docker is to use the [staging script](https://github.com/stain/virtuoso-docker#staging) - which automates using Virtuoso [RDF Bulk loading](http://virtuoso.openlinksw.com/dataspace/doc/dav/wiki/Main/VirtBulkRDFLoader) feature (`ld_dir` and `rdf_loader_run`).
 
