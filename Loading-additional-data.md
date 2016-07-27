@@ -57,6 +57,16 @@ curl -d 'sort=&desc=&query=reviewed%3ayes&fil=&format=rdf&force=yes' http://www.
 
 That is three separate queries against [Uniprot API](http://www.uniprot.org/help/programmatic_access), which return the result as RDF based on the latest release.   So if we run those queries again today we should get the latest Uniprot data.
 
+We can improve the download speed and disk space requirement to compress with `gzip` by adding `compress=true` and run all three downloads at once:
+
+```bash
+date=`date -I`  # e.g. 2016-07-27
+curl -d 'query=reviewed%3ayes&force=yes&format=rdf&compress=true' http://www.uniprot.org/uniprot/ > swissprot_$date.rdf.gz &
+curl -d 'query=reviewed%3ayes&force=yes&format=rdf&compress=true' http://www.uniprot.org/uniparc/ > uniparc_$date.rdf.gz &
+curl -d 'query=reviewed%3ayes&force=yes&format=rdf&compress=true' http://www.uniprot.org/uniref/ > uniref_$date.rdf.gz &
+wait
+```
+
 Note that executing the above query download can take multiple hours, so in this tutorial we will cheat a bit to make a small subset.  The Uniprot query can be accessed in the browser for each of those three sources:
 
 * http://www.uniprot.org/uniprot/
