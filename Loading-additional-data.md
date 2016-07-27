@@ -190,6 +190,7 @@ SQL> SPARQL CLEAR GRAPH <http://www.bioassayontology.org>;
 
 Afterwards that particular graph should be empty:
 
+```sql
 SQL> SPARQL SELECT COUNT(*) WHERE { GRAPH <http://www.bioassayontology.org> { ?s ?p ?o } };
 callret-0
 INTEGER
@@ -198,7 +199,7 @@ _______________________________________________________________________________
 0
 
 1 Rows. -- 2 msec.
-
+```
 
 Note that `checkpoint;` is not needed here because we disabled transactions with `log_enable(3,1)`;
 
