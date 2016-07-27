@@ -16,11 +16,11 @@ SELECT COUNT(*) WHERE {
 }
 ```
 
-The query might take some seconds to execute the first time if the Virtuoso server has recently been restarted.
-
 | count?     |
 | ---------- |
 | 1131186434 |
+
+The query might take some seconds to execute the first time if the Virtuoso server has recently been restarted.
 
 ## Overview
 
@@ -28,7 +28,7 @@ In short, updating a data source consists of:
 
 1. Download/generate the updated RDF data
 2. Drop the old GRAPH (if replacing)
-3. Load RDF into Virtuoso  (NOTE: this could take several hours or even days)
+3. Parse/load RDF into Virtuoso  (NOTE: this could take several hours or even days)
 4. Download/generate any updated linksets
 5. Load updated linksets to Identity Mapping Service
 6. If the RDF has changed in structure (e.g. vocabulary changes), update affected queries in the API
@@ -98,7 +98,7 @@ Now you should have three files:
 ```
 -rw-rw-r--  1 stain stain  18K Jul 25 14:12 uniparc-reviewed%3Ayes+AND+created%3A%5B20160601+TO+-%5D.rdf.gz
 -rw-rw-r--  1 stain stain 3.1M Jul 25 14:12 uniprot-reviewed%3Ayes+AND+created%3A%5B20160601+TO+-%5D.rdf.gz
--rw-rw-r-- 1 stain stain  13M Jul 25 15:26 uniref-reviewed%3Ayes+published%3A%5B20160601+TO+-%5D+count%3A%5B100+TO+-%5D+AND--.rdf.gz
+-rw-rw-r--  1 stain stain  13M Jul 25 15:26 uniref-reviewed%3Ayes+published%3A%5B20160601+TO+-%5D+count%3A%5B100+TO+-%5D+AND--.rdf.gz
 ```
 
 Don't let the small compressed sizes deceive you:
