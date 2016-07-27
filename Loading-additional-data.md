@@ -147,6 +147,16 @@ log_enable(3,1);
 SPARQL CLEAR GRAPH  <graph-name>; 
 ```
 
+In this tutorial we will cheat and update the Uniprot graph in-line, but we'll have a go dropping a non-existing graph.
+
+Virtuoso is running in a separate _Docker container_, so we use `docker exec` to start a second process within that container.
+
+```
+stain@heater:~/ops-docker$ docker exec -it ops-virtuoso isql
+OpenLink Interactive SQL (Virtuoso), version 0.9849b.
+Type HELP; for help and EXIT; to exit.
+SQL> 
+```
 
 
 
