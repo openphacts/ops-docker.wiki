@@ -190,7 +190,7 @@ SQL> SPARQL CLEAR GRAPH <http://www.bioassayontology.org>;
 
 Afterwards that particular graph should be empty:
 
-```sql
+```sparql
 SQL> SPARQL SELECT COUNT(*) WHERE { GRAPH <http://www.bioassayontology.org> { ?s ?p ?o } };
 callret-0
 INTEGER
