@@ -178,7 +178,7 @@ _______________________________________________________________________________
 
 The number should roughly match the data sources table. Next we'll delete it:
 
-```sql
+```sparql
 SQL> log_enable(3,1);
 Connected to OpenLink Virtuoso
 Driver: 07.20.3215 OpenLink Virtuoso ODBC Driver
