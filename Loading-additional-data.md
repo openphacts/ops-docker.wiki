@@ -144,7 +144,15 @@ Note that for large graphs as in Open PHACTS, dropping a graph in Virtuoso can a
 
 ```sql
 log_enable(3,1);
-SPARQL CLEAR GRAPH  <graph-name>; 
+SPARQL CLEAR GRAPH  <http://purl.uniprot.org>; 
+```
+
+For the largest graphs (e.g. chembl, uniprot, goa, surechembl) we recommend you do the `DELETE FROM rdf_quad` trick  to speed up:
+
+```sql
+log_enable(3,1);
+DELETE FROM rdf_quad WHERE g = iri_to_id ('http://purl.uniprot.org');
+SPARQL CLEAR GRAPH <http://purl.uniprot.org>; 
 ```
 
 
