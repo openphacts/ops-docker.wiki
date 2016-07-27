@@ -166,6 +166,7 @@ So let's say we find the [bioassay datasource](https://github.com/openphacts/ops
 
 We'll check first how much we'll be deleting (to be sure we got the right graph name):
 
+```
 SQL> SPARQL SELECT COUNT(*) WHERE { GRAPH <http://www.bioassayontology.org> { ?s ?p ?o } };
 Type the rest of statement, end with a semicolon (;)> ;
 callret-0
