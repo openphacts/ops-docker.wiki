@@ -147,7 +147,8 @@ log_enable(3,1);
 SPARQL CLEAR GRAPH  <graph-name>; 
 ```
 
-In this tutorial we will later update the Uniprot graph in-line and so we actually do NOT want to drop that raph, but we'll have a go dropping one of the other graphs as you would normally need to do that to update a single source completely. 
+
+In this tutorial we will later update the Uniprot graph in-line and so we actually do NOT want to clear that graph, but we'll have a go dropping one of the other graphs as you would normally need to do that to update a single source completely. 
 
 Virtuoso is running in a separate _Docker container_, so we use `docker exec -it` to start a second `isql` process within that container:
 
