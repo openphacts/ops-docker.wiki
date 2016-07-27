@@ -1,7 +1,7 @@
 # Tutorial: Loading additional data in Open PHACTS
 
 > Q: How can I update RDF datasets in Open PHACT's RDF store?
-
+p
 We'll assume you have already [installed Open PHACTS](https://github.com/openphacts/ops-docker) using Docker, and that you have [Virtuoso](http://virtuoso.openlinksw.com/) running as the Docker container `ops-virtuoso`, exposed on http://localhost:3003/sparql (or equivalent hostname).
 
 The RDF data loaded in Open PHACTS come from [different sources](https://github.com/openphacts/ops-platform-setup/blob/2.0.0/data-sources/README.md) - some of which require manual download or transformation. 
@@ -144,14 +144,14 @@ Note that for large graphs as in Open PHACTS, dropping a graph in Virtuoso can a
 
 ```sql
 log_enable(3,1);
-SPARQL CLEAR GRAPH  <http://purl.uniprot.org>; 
+SPARQL CLEAR GRAPH  <http://g1.example.com>; 
 ```
 
 For the largest graphs (e.g. chembl, uniprot, goa, surechembl) we recommend you do the `DELETE FROM rdf_quad` trick  to speed up:
 
 ```sql
 log_enable(3,1);
-DELETE FROM rdf_quad WHERE g = iri_to_id ('http://purl.uniprot.org');
+DELETE FROM rdf_quad WHERE g = iri_to_id ('http://g1.example.com');
 SPARQL CLEAR GRAPH <http://purl.uniprot.org>; 
 ```
 
