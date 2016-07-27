@@ -147,9 +147,9 @@ log_enable(3,1);
 SPARQL CLEAR GRAPH  <graph-name>; 
 ```
 
-In this tutorial we will cheat and update the Uniprot graph in-line, but we'll have a go dropping a non-existing graph.
+In this tutorial we will later update the Uniprot graph in-line and so we actually do NOT want to drop that raph, but we'll have a go dropping one of the other graphs as you would normally need to do that to update a single source completely. 
 
-Virtuoso is running in a separate _Docker container_, so we use `docker exec` to start a second process within that container.
+Virtuoso is running in a separate _Docker container_, so we use `docker exec -it` to start a second `isql` process within that container:
 
 ```
 stain@heater:~/ops-docker$ docker exec -it ops-virtuoso isql
@@ -158,6 +158,49 @@ Type HELP; for help and EXIT; to exit.
 SQL> 
 ```
 
+(Tip: We need `docker exec -it` to get a terminal binding for the interactive isql shell. Similarly `docker exec -it ops-virtuoso bash` would give you a bash shell)
+
+
+So let's say we find the [bioassay datasource](https://github.com/openphacts/ops-platform-setup/blob/2.0.0/data-sources/README.md) to have graph `http://www.bioassayontology.org` (remember to strip the trailing `/` in Open PHACTS graph names). 
+
+We'll check first how much we'll be deleting (to be sure we got the right graph name):
+
+SQL> SPARQL SELECT COUNT(*) WHERE { GRAPH <http://www.bioassayontology.org> { ?s ?p ?o } };
+Type the rest of statement, end with a semicolon (;)> ;
+callret-0
+INTEGER
+_______________________________________________________________________________
+
+10360
+```
+
+The number should roughly match the data sources table. Next we'll delete it:
+
+```
+SQL> log_enable(3,1);
+Connected to OpenLink Virtuoso
+Driver: 07.20.3215 OpenLink Virtuoso ODBC Driver
+
+Done. -- 1 msec.
+SQL> SPARQL CLEAR GRAPH <http://www.bioassayontology.org>;
+
+```
+
+Afterwards that particular graph should be empty:
+
+SQL> SPARQL SELECT COUNT(*) WHERE { GRAPH <http://www.bioassayontology.org> { ?s ?p ?o } };
+callret-0
+INTEGER
+_______________________________________________________________________________
+
+0
+
+1 Rows. -- 2 msec.
+
+
+Note that `checkpoint;` is not needed here because we disabled transactions with `log_enable(3,1)`;
+
+For demonstration purposes the above deletes one of the smaller graph, for a graph like Uniprot this could actually take an hour.
 
 
 ## Staging the data
