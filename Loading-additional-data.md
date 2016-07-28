@@ -4,7 +4,7 @@
 
 We'll assume you have already [installed Open PHACTS](https://github.com/openphacts/ops-docker) using Docker, and that you have [Virtuoso](http://virtuoso.openlinksw.com/) running as the Docker container `ops-virtuoso`, exposed on http://localhost:3003/sparql (or equivalent hostname). Similarly you will have `ops-api` exposed on http://localhost:3002/ and `ops-ims` on http://localhost:3004/QueryExpander/
 
-In this tutorial we'll use an `ops-docker` installation on http://heater.cs.man.ac.uk:3002/ - please note that this service is only for demo purposes and might not remain available or in the same state.
+> **Warning**: In this tutorial we'll use an `ops-docker` installation on http://heater.cs.man.ac.uk:3002/ - please note that this service is only for demo purposes and might not remain available or in the same state.
 
 
 The RDF data loaded in Open PHACTS come from [different sources](https://github.com/openphacts/ops-platform-setup/blob/2.0.0/data-sources/README.md) - some of which require manual download or transformation.
