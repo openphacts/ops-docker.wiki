@@ -1020,3 +1020,51 @@ Compared to:
 
 http://heater.cs.man.ac.uk:3002/target?uri=http%3A%2F%2Fidentifiers.org%2Fensembl%2FENSMUSG00000035435&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c&_format=xml
 
+
+## What's next?
+
+As you see there are still many manual steps in a data update.  Some of these can be automated, but things like updating queries and checking linksets still requires manual work. However it would be good to have this process
+more reproducible and 
+
+We have been working towards an automated way to update a dataset for Open PHACTS, using Apache Maven and a [data-maven-plugin](https://github.com/stain/data-maven-plugin) - which we use to populate a Maven repository on [data.openphacts.org](https://data.openphacts.org/maven/org/openphacts/data/).
+
+Let's have a quick look on how the Chembl dataset can be updated to Chembl 21.0:
+
+```shell
+git clone https://github.com/openphacts/ops-chembl-rdf.git
+cd ops-chembl-rdf
+git checkout data-plugin
+mvn clean install
+```
+
+```
+[INFO] --- wagon-maven-plugin:1.0:download (download-rdf) @ chembl-rdf ---
+[INFO] Scanning remote file system: http://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBL-RDF/20.1 ...
+[INFO] Downloading http://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBL-RDF/20.1/cco.ttl.gz to D:\src\ops-chembl-rdf\target\classes\data\chembl-rdf\cco.ttl.gz ...
+[INFO] Downloading http://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBL-RDF/20.1/chembl_20.1_activity.ttl.gz to D:\src\ops-chembl-rdf\target\classes\data\chembl-rdf\chembl_20.1_activity.ttl.gz ...
+(..)
+```
+
+So this takes care of the download and packaging for us. Updating this is usually quite easy, just edit `pom.xml` to change the version numbers:
+
+```xml
+<url>http://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBL-RDF/${chembl.version}</url>
+```
+
+Looking at http://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBL-RDF/ we see that `21.0` is the latest version. We'll change the `chembl.version` property:
+
+```xml
+<chembl.version>21.0</chembl.version>
+```
+
+As well as the version of the packaged data archive:
+
+```
+  <groupId>org.openphacts.data</groupId>
+  <artifactId>chembl-rdf</artifactId>
+  <version>21.0.0-SNAPSHOT</version>
+```
+
+> **Tip:** We can increase the third _patch_ digit `.0` if we are improving the packaging of an existing upstream version.
+
+We working towards making the data archives be valid [Research Objects](http://www.researchobject.org/) for propagation of provenance metadata, and to automate downloading and loading of a set of such data archives into the Open PHACTS platform. 
