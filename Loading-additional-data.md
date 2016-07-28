@@ -4,12 +4,12 @@
 p
 We'll assume you have already [installed Open PHACTS](https://github.com/openphacts/ops-docker) using Docker, and that you have [Virtuoso](http://virtuoso.openlinksw.com/) running as the Docker container `ops-virtuoso`, exposed on http://localhost:3003/sparql (or equivalent hostname).
 
-The RDF data loaded in Open PHACTS come from [different sources](https://github.com/openphacts/ops-platform-setup/blob/2.0.0/data-sources/README.md) - some of which require manual download or transformation. 
+The RDF data loaded in Open PHACTS come from [different sources](https://github.com/openphacts/ops-platform-setup/blob/2.0.0/data-sources/README.md) - some of which require manual download or transformation.
 
 Each dataset is kept in a different [named graphs](https://github.com/openphacts/ops-platform-setup/blob/2.0.0/data-sources/README.md#how-many-triples) in Virtuoso, meaning we can query them separately. For instance, on http://localhost:3003/sparql try this query to count triples in the Uniprot graph:
 
 ```sparql
-SELECT COUNT(*) WHERE { 
+SELECT COUNT(*) WHERE {
     GRAPH <http://purl.uniprot.org> {
       ?s ?p ?o.
     }
@@ -70,7 +70,7 @@ wait
 Note that executing the above query download can take multiple hours, so in this tutorial we will cheat a bit to make a small subset.  The Uniprot query can be accessed in the browser for each of those three sources:
 
 * http://www.uniprot.org/uniprot/
-* http://www.uniprot.org/uniparc/ 
+* http://www.uniprot.org/uniparc/
 * http://www.uniprot.org/uniref/
 
 You may notice that all three queries filter crucially by `reviewed%3ayes` - that is `reviewed:yes` in the search box.
@@ -81,7 +81,7 @@ You may notice that all three queries filter crucially by `reviewed%3ayes` - tha
 
 This filters to only include the the Swiss-prot manually reviewed entries of Uniprot, which as you see drastically reduces the result size:
 
-| Data source | Reviewed | Unreviewed | Total | 
+| Data source | Reviewed | Unreviewed | Total |
 | ----------- | -------- | ---------- | ----- |
 | [uniprot](http://www.uniprot.org/uniprot/) |  [551,705](http://www.uniprot.org/uniprot/?query=*&fil=reviewed%3Ayes) | [65,378,749 ](http://www.uniprot.org/uniprot/?query=*&fil=reviewed%3Ano) | [65,930,454](http://www.uniprot.org/uniprot/?query=*&fil=)
 | [uniparc](http://www.uniprot.org/uniparc/) |  [503,157](http://www.uniprot.org/uniparc/?query=*&fil=reviewed%3Ayes) | [123,735,183](http://www.uniprot.org/uniparc/?query=*&fil=reviewed%3Ano) | [ 124,238,340](http://www.uniprot.org/uniparc/?query=*&fil=)
@@ -124,7 +124,7 @@ total 675M
 ```
 
 
-Note that you **do not need** to `gunzip` these files as Virtuoso can uncompress `.gz` directly (and newer versions even `.xz`). 
+Note that you **do not need** to `gunzip` these files as Virtuoso can uncompress `.gz` directly (and newer versions even `.xz`).
 
 Note that we used the filtering only for demonstration purposes, for instance the above do not include pre-existing entries that have since been modified, and also we only go one month back.  The full update with the [queries from the wiki page](https://github.com/openphacts/ops-platform-setup/blob/2.0.0/data-sources/README.md#uniprot-on-20151116-release-2015_11) should eventually end up with something like:
 
@@ -138,13 +138,13 @@ Note that we used the filtering only for demonstration purposes, for instance th
 
 ## Dropping the old graph
 
-If we are replacing an existing graph, then we would generally want to [DROP GRAPH](http://virtuoso.openlinksw.com/dataspace/doc/dav/wiki/Main/VirtTipsAndTricksDROPSilentGraph) to remove the old named graph and keep the other graphs which you are not replaced, as doing a full reload of all the sources from RDF can be quite time consuming. 
+If we are replacing an existing graph, then we would generally want to [DROP GRAPH](http://virtuoso.openlinksw.com/dataspace/doc/dav/wiki/Main/VirtTipsAndTricksDROPSilentGraph) to remove the old named graph and keep the other graphs which you are not replaced, as doing a full reload of all the sources from RDF can be quite time consuming.
 
 Note that for large graphs as in Open PHACTS, dropping a graph in Virtuoso can also be time consuming (sometimes slower than loading the new graph!) and require a large amount of memory. The Virtuoso FAQ [How can I delete graphs containing large numbers of triples from the Virtuoso Quad Store?](http://virtuoso.openlinksw.com/dataspace/doc/dav/wiki/Main/VirtTipsAndTricksGuideDeleteLargeGraphs) recommends to do this outside a transaction, e.g. with `isql`:
 
 ```sql
 log_enable(3,1);
-SPARQL CLEAR GRAPH  <http://g1.example.com>; 
+SPARQL CLEAR GRAPH  <http://g1.example.com>;
 ```
 
 For the largest graphs (e.g. chembl, uniprot, goa, surechembl) we recommend you do the `DELETE FROM rdf_quad` trick  to speed up:
@@ -152,11 +152,11 @@ For the largest graphs (e.g. chembl, uniprot, goa, surechembl) we recommend you 
 ```sql
 log_enable(3,1);
 DELETE FROM rdf_quad WHERE g = iri_to_id ('http://g1.example.com');
-SPARQL CLEAR GRAPH <http://purl.uniprot.org>; 
+SPARQL CLEAR GRAPH <http://purl.uniprot.org>;
 ```
 
 
-In this tutorial we will later update the Uniprot graph in-line and so we actually do NOT want to clear that graph, but we'll have a go dropping one of the other graphs as you would normally need to do that to update a single source completely. 
+In this tutorial we will later update the Uniprot graph in-line and so we actually do NOT want to clear that graph, but we'll have a go dropping one of the other graphs as you would normally need to do that to update a single source completely.
 
 Virtuoso is running in a separate _Docker container_, so we use `docker exec -it` to start a second `isql` process within that container:
 
@@ -164,13 +164,13 @@ Virtuoso is running in a separate _Docker container_, so we use `docker exec -it
 stain@heater:~/ops-docker$ docker exec -it ops-virtuoso isql
 OpenLink Interactive SQL (Virtuoso), version 0.9849b.
 Type HELP; for help and EXIT; to exit.
-SQL> 
+SQL>
 ```
 
 (Tip: We need `docker exec -it` to get a terminal binding for the interactive isql shell. Similarly `docker exec -it ops-virtuoso bash` would give you a bash shell)
 
 
-So let's say we find the [bioassay datasource](https://github.com/openphacts/ops-platform-setup/blob/2.0.0/data-sources/README.md) to have graph `http://www.bioassayontology.org` (remember to strip the trailing `/` in Open PHACTS graph names). 
+So let's say we find the [bioassay datasource](https://github.com/openphacts/ops-platform-setup/blob/2.0.0/data-sources/README.md) to have graph `http://www.bioassayontology.org` (remember to strip the trailing `/` in Open PHACTS graph names).
 
 We'll check first how much we'll be deleting (to be sure we got the right graph name):
 
@@ -222,11 +222,11 @@ Now we need to move the data to be available from within Virtuoso's Docker conta
     cd ~/Downloads
     mkdir uniprot    
     ls -al uni*gz  # Should just be 3 files made just now
-     
+
     ssh heater.cs.man.ac.uk mkdir -p data
     scp -r uniprot/ heater.cs.man.ac.uk:data/
 ```
-   
+
 The easiest way to load data into Virtuoso with Docker is to use the [staging script](https://github.com/stain/virtuoso-docker#staging) - which automates using Virtuoso [RDF Bulk loading](http://virtuoso.openlinksw.com/dataspace/doc/dav/wiki/Main/VirtBulkRDFLoader) feature (`ld_dir` and `rdf_loader_run`).
 
 This script assumes the data to be loaded is in the [Docker volume](https://docs.docker.com/engine/tutorials/dockervolumes/) `/staging` (mapped from the local file system), and that the Virtuoso store is in `/virtuoso`. A file `staging.sql` should be in the top-level of the mapped `/staging` folder.
@@ -247,7 +247,7 @@ We'll create our `data/staging.sql` file by modifying the relevant lines from
 [ops-docker's staging.sql](https://github.com/openphacts/ops-docker/blob/master/openphacts-rdf/staging.sql)
 
 ```shell
-stain@heater:~/data$ vi staging.sql 
+stain@heater:~/data$ vi staging.sql
 ```
 
 ```sql
@@ -256,7 +256,7 @@ ld_dir('/staging/uniprot' , '*.rdf.gz' , 'http://purl.uniprot.org' );
 
 Note that we changed the filename pattern `'*.nq.gz'` (which is used within the https://data.openphacts.org/ downloads) to ` '*.rdf.gz'` to match our filenames.  (If your data is not compressed, don't include `.gz` here)
 
-Remember that the first parameter is the path within the Docker container, and must start with `/staging`, as our `/home/stain/data` folder will appear as `/staging` within the container. 
+Remember that the first parameter is the path within the Docker container, and must start with `/staging`, as our `/home/stain/data` folder will appear as `/staging` within the container.
 
 **Tip**: Be careful about filename case as Linux is case-sensitive - keeping it lowercase is easiest.
 
@@ -344,7 +344,7 @@ _______________________________________________________________________________
 
 ```
 
-> The `ll_state` field can have three values: 
+> The `ll_state` field can have three values:
 > * `0` indicating the data set is to be loaded
 > * `1` the data set load is in progress
 > * `2` the data set load is complete
@@ -356,7 +356,7 @@ This table is interesting if you have many larger files, as it shows how far you
 If you are bored loading a large set, you can have a look at the triple count, but remember this can also take some time to calculate:
 
 ```
-SQL> SPARQL SELECT COUNT (*) WHERE { GRAPH <http://purl.uniprot.org> { ?s ?p ?o . } } ; 
+SQL> SPARQL SELECT COUNT (*) WHERE { GRAPH <http://purl.uniprot.org> { ?s ?p ?o . } } ;
 _______________________________________________________________________________
 1131508309
 ```
@@ -413,7 +413,7 @@ Once you see `Server online` the startup is complete, press `Ctrl-C` to abort `d
 Now the equivalent of http://heater.cs.man.ac.uk:3003/sparql should be back online, and we can repeat the `COUNT` query:
 
 ```sparql
-SELECT COUNT(*) WHERE { 
+SELECT COUNT(*) WHERE {
     GRAPH <http://purl.uniprot.org> {
       ?s ?p ?o.
     }
@@ -689,14 +689,14 @@ ops-memcached
 
 Now we think the data loaded should be targets, so let's ask the official [Open PHACTS `/target` API](https://dev.openphacts.org/docs/2.1) first:
 
-https://beta.openphacts.org/2.1/target?uri=http%3A%2F%2Fpurl.uniprot.org%2Funiprot%2FE9PX95&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c
+https://beta.openphacts.org/2.1/target?uri=http%3A%2F%2Fpurl.uniprot.org%2Funiprot%2FE9PX95&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c&_format=xml
 
 > Page Not Found
 
 
 So we'll rewrite that URL to use our new install:
 
-http://heater.cs.man.ac.uk:3002/target?uri=http%3A%2F%2Fpurl.uniprot.org%2Funiprot%2FE9PX95&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c
+http://heater.cs.man.ac.uk:3002/target?uri=http%3A%2F%2Fpurl.uniprot.org%2Funiprot%2FE9PX95&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c&_format=xml
 
 The first time you run the query it might be slow, but it should eventually return:
 
@@ -750,7 +750,7 @@ When we add new data to Open PHACTS, that will usually come with new URIs. One g
 * http://bio2rdf.org/genbank:AAA35799
 * http://identifiers.org/nextprot/NX_P01189
 
-This mapping means that any of these URIs can be used instead of the original uniprot URL in the Open PHACTS API calls, e.g. asking `/target` about [genbank:AAA35799](https://beta.openphacts.org/2.1/target?uri=http%3A%2F%2Fbio2rdf.org%2Fgenbank%3AAAA35799&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c) includes the Uniprot information:
+This mapping means that any of these URIs can be used instead of the original uniprot URL in the Open PHACTS API calls, e.g. asking `/target` about [genbank:AAA35799](https://beta.openphacts.org/2.1/target?uri=http%3A%2F%2Fbio2rdf.org%2Fgenbank%3AAAA35799&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c&_format=xml) includes the Uniprot information:
 
 ```xml
 <exactMatch href="http://purl.uniprot.org/uniprot/P01189">
@@ -778,7 +778,7 @@ But in order for IMS to do this, it needs to be loaded with [linksets](http://op
 However we can see in from the earlier `DESCRIBE` that the Uniprot data include database cross-references, e.g. to [Unigene](http://purl.uniprot.org/unigene/Mm.328842) and [Ensembl](http://purl.uniprot.org/ensembl/ENSMUST00000039324):
 
 ```turtle
-ns1:E9PX95	rdfs:seeAlso	
+ns1:E9PX95	rdfs:seeAlso
 		<http://purl.uniprot.org/unigene/Mm.328842> .
 
 @prefix ns6:	<http://purl.uniprot.org/ensembl/> .
@@ -789,52 +789,114 @@ ns1:E9PX95	rdfs:seeAlso	ns6:ENSMUST00000039324 .
 
 Different linksets are downloaded or created in different ways, for instance the [mapping from Uniprot to UniGene](http://ops2.few.vu.nl/QueryExpander/mappingSet?sourceCode=S&targetCode=U) is loaded from [uniprot_unigene.ttl.gz](https://data.openphacts.org/free/2.1/ims/linksets/uniprot/uniprot_unigene.ttl.gz).
 
-Many of the [linksets](https://github.com/openphacts/?utf8=%E2%9C%93&query=linkset) have a corresponding GitHub repository, in this case https://github.com/openphacts/ops-uniprot-linksets which has a series of [sparql queries](https://github.com/openphacts/ops-uniprot-linksets/tree/master/sparql) together with the resulting linksets [void metadata](https://github.com/openphacts/ops-uniprot-linksets/tree/master/void).
+Many of our [linksets](https://github.com/openphacts/?utf8=%E2%9C%93&query=linkset) have a corresponding GitHub repository, in this case https://github.com/openphacts/ops-uniprot-linksets which has a series of [sparql queries](https://github.com/openphacts/ops-uniprot-linksets/tree/master/sparql) together with the resulting linksets [void metadata](https://github.com/openphacts/ops-uniprot-linksets/tree/master/void).
+
+Here we will check this out with git, but you could also use the _Download ZIP_ button.
+
+```shell
+git clone https://github.com/openphacts/ops-uniprot-linksets.git
+```
 
 In this case we can regenerate the unigene linkset by running the [uniprot unigene query](https://github.com/openphacts/ops-uniprot-linksets/blob/master/sparql/uniprot_unigene.sparql) against our updated SPARQL endpoint on the equivalent of http://heater.cs.man.ac.uk:3003/sparql
 
-We'll need to download the result to the server.
-
-**TODO**
-
-and then update and add the [corresponding VoID](https://github.com/openphacts/ops-uniprot-linksets/blob/master/void/uniprot_unigene_ls_void.ttl)
-
-For simpler loading, the void info can be added to the top or bottom of the Turtle file.
-
-**TODO**
-
-We're good guys, so we'll update the metadata.
-
-For `tripleCount`:
-
-```
-stain@biggiebuntu:~/src/ops/ops-uniprot-linksets/data$ grep purl.uniprot.org/unigene uniprot_unigene.ttl | wc -l
-104809
+```sparql
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX uniprot: <http://purl.uniprot.org/core/>
+CONSTRUCT {
+	?uniprot_uri rdfs:seeAlso ?unigene_uri
+} WHERE {
+	GRAPH <http://purl.uniprot.org> {
+		?uniprot_uri rdfs:seeAlso ?unigene_uri .
+		?unigene_uri uniprot:database <http://purl.uniprot.org/database/UniGene> .
+	}
+}
 ```
 
-**TODO**: count with Jena `riot`
+We'll save the result into our `ops-uniprot-linksets/data` folder, deleting the old `uniprot_unigene.ttl.gz`.
 
-**TODO**: cat void and data
+We'll need to compress it to `gzip`.
 
-```
-stain@biggiebuntu:~/src/ops/ops-uniprot-linksets/data$ cat ../void/uniprot_unigene_ls_void.ttl uniprot_unigene.ttl | gzip > uniprot_unigene.ttl.gz 
-scp uniprot_unigene.ttl.gz heater.cs.man.ac.uk:data
-```
+Next we should be good metadata curators and update the [corresponding VoID](https://github.com/openphacts/ops-uniprot-linksets/blob/master/void/uniprot_unigene_ls_void.ttl) - the changes should be something like
 
-**TODO**: https://github.com/openphacts/queryExpander/tree/master/docker#data-loading
-
-```
-stain@heater:~/data/linksets$ gunzip uniprot_unigene.ttl.gz 
-stain@heater:~/data/linksets$ ls -al
-total 6860
-drwxrwxr-x 2 stain stain    4096 Jul 25 17:01 .
-drwxrwxr-x 5 stain stain    4096 Jul 25 17:00 ..
--rw-rw-r-- 1 stain stain 7015594 Jul 25 16:58 uniprot_unigene.ttl
+```turtle
+pav:createdBy <http://orcid.org/0000-0002-1303-2189> ;
+pav:createdOn "2015-11-17T17:00:23Z"^^xsd:dateTime ;
+pav:version "2016_07";
+dcterms:description "Linkset relating Uniprot entries to UniGene, generated by querying Uniprot KB (2016_07)" ;
+void:triples "104567"^^xsd:integer .
 ```
 
+The most important statements in here for loading is `dul:expresses` and `void:linkPredicate` - but unless we
+change the query we should not need to modify these.
+
+To update `void:triples` we need to count them in the linkset. One way is to rewrite the query to a `COUNT(*)`:
+
+
+```sparql
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX uniprot: <http://purl.uniprot.org/core/>
+
+SELECT COUNT(*)
+WHERE {
+	GRAPH <http://purl.uniprot.org> {
+		?uniprot_uri rdfs:seeAlso ?unigene_uri .
+		?unigene_uri uniprot:database <http://purl.uniprot.org/database/UniGene> .
+	}
+}
 ```
-vi load.xml
+
+To simplify loading, the void info can be added to the top or bottom of the Turtle file,
+we'll use the `merge.sh` shell script to do that.
+
 ```
+stain@BIGGIE:/mnt/d/src/ops-uniprot-linksets$ sh merge.sh
+gzip: data/uniprot_ipi.ttl.gz: No such file or directory
+gzip: data/uniprot_unigene.ttl.gz: No such file or directory
+```
+
+Uups! Oh, what went wrong? We don't care about the `ipi` linkset,
+but `unigene` is ours.. let's see:
+
+```
+stain@BIGGIE:/mnt/d/src/ops-uniprot-linksets$ ls data
+uniprot_ensembl.ttl.gz  uniprot_mgi.ttl.gz   uniprot_refseq.ttl.gz  uniprot-unigene.ttl.gz
+```
+
+Ah, we got the filename wrong..
+
+```shell
+cd data
+mv uniprot-unigene.ttl.gz uniprot_unigene.ttl.gz
+```
+
+Now
+
+```
+stain@BIGGIE:/mnt/d/src/ops-uniprot-linksets$ ./merge.sh
+gzip: data/uniprot_ipi.ttl.gz: No such file or directory
+
+stain@BIGGIE:/mnt/d/src/ops-uniprot-linksets$ ls -al merged/*unigene*
+-rwxrwxrwx 1 root root 817521 Jul 28 12:49 merged/uniprot_unigene.ttl.gz
+```
+
+So we'll move it to the server:
+
+```
+stain@BIGGIE:/mnt/d/src/ops-uniprot-linksets$ scp merged/uniprot_unigene.ttl.gz heater.cs.man.ac.uk:data
+stain@heater.cs.man.ac.uk's password:
+uniprot_unigene.ttl.gz                                                                               100%  798KB 798.4KB/s   00:00
+```
+
+OK, next we'll do the data loading for the `ops-ims` Docker image. This is actually backed by the
+`ops-mysql` database, which can be updated with a
+[IMS data loading script](https://github.com/openphacts/queryExpander/tree/master/docker#data-loading)
+
+Note that we do not need to shutdown `ops-ims` while adding to the database.
+
+While the loader script can load over `http`, e.g. from `http://data.openphacts.org/` for the production
+linksets, in this case we want to load it from `file:///`.
+
+In our `data/` folder, make a new file `load.xml` containing:
 
 ```xml
 <loadSteps>
@@ -842,10 +904,33 @@ vi load.xml
 </loadSteps>
 ```
 
+Now we'll prepare the `linksets/` folder. Note that the loader script does not support `.gz`
+when loading locally, so we'll have to unpack the `.ttl.gz`:
+
+```shell
+stain@heater:~$ mkdir -p data/linksets
+stain@heater:~/data/linksets$ cd data/linksets
+
+stain@heater:~/data/linksets$ mv ../uniprot_unigene.ttl.gz .
+
+stain@heater:~/data/linksets$ gunzip uniprot_unigene.ttl.gz
+
+stain@heater:~/data/linksets$ ls -al
+total 6860
+drwxrwxr-x 2 stain stain    4096 Jul 25 17:01 .
+drwxrwxr-x 5 stain stain    4096 Jul 25 17:00 ..
+-rw-rw-r-- 1 stain stain 7015594 Jul 25 16:58 uniprot_unigene.ttl
+```
+
+Now we should be ready to load according to the [queryExpander docker image](https://github.com/openphacts/queryExpander/tree/master/docker#data-loading) instructions, substituting `ops-mysql` and the equivalent of `/home/stain/data`.  Note that we have to say `file:///staging/load.xml` as `/home/stain/data/load.xml` will appear under the `/staging` folder within the Docker container.
 
 ```
 docker run --link ops-mysql:mysql -v /home/stain/data:/staging openphacts/identitymappingservice loader file:///staging/load.xml
+```
 
+This will output a fair bit of log messages while the URL patterns in the mySQL database is updated (if needed):
+
+```
 (..)
 FullName mismatch for M BridgeDb has MGI while miriam uses Mouse Genome Database
 Regex patterns do not match for http://www.ebi.ac.uk/miriam/main/collections/MIR:00000039 was ^((AC|AP|NC|NG|NM|NP|NR|NT|NW|XM|XP|XR|YP|ZP)_\d+|(NZ\_[A-Z]{4}\d+))(\.\d+)?$ but BridgeBD has ^(NC|AC|NG|NT|NW|NZ|NM|NR|XM|XR|NP|AP|XP|ZP)_\d+$
@@ -856,13 +941,17 @@ FullName mismatch for Gg BridgeDb has Gramene Genes DB while miriam uses Gramene
 Alternative mismatch for Gg BridgeDb has Gramene Genes while miriam uses Gramene genes
 (..)
 Loaded file local.properties using CATALINA_HOME from /usr/local/tomcat/conf/BridgeDb/local.properties
+```
 
+And then finally:
+
+```
 Load 1 linksets plus their transdatives
 ```
 
-Now that the linkset has been loaded, let's have a look again at the [UniGene mappings](http://heater.cs.man.ac.uk:3004/QueryExpander/SourceTargetInfos?sourceCode=U&lensUri=All) - which now include [a new mapping set](http://heater.cs.man.ac.uk:3004/QueryExpander/mappingSet/240) from file:///staging/linksets/uniprot_unigene.ttl 
+Now that the linkset has been loaded, let's have a look again at the [UniGene mappings](http://heater.cs.man.ac.uk:3004/QueryExpander/SourceTargetInfos?sourceCode=U&lensUri=All) - which now include [a new mapping set](http://heater.cs.man.ac.uk:3004/QueryExpander/mappingSet/240) from file:///staging/linksets/uniprot_unigene.ttl
 
-(Note, obviously this `file:///staging` source URL won't work outside the IMS Docker container - you can put the linksets on your own http server or GitHub and use `http://` urls in `load.xml` instead)
+> **Tip:** Obviously this `file:///staging` source URL won't work outside the IMS Docker container - to fix this you can put the linksets on your own http server or GitHub and use `http://` urls in `load.xml` instead)
 
 
 And now let's see if http://purl.uniprot.org/unigene/Mm.328842 [includes our new Uniprot identifier](http://heater.cs.man.ac.uk:3004/QueryExpander/mapUri?Uri=http%3A%2F%2Fpurl.uniprot.org%2Funigene%2FMm.328842&lensUri=http%3A%2F%2Fopenphacts.org%2Fspecs%2F%2FLens%2FDefault&Pattern+Filter=&overridePredicateURI=&format=text%2Fhtml) `E9PX95`:
@@ -872,20 +961,23 @@ And now let's see if http://purl.uniprot.org/unigene/Mm.328842 [includes our new
 > * http://identifiers.org/ensembl/ENSMUSG00000035435
 > Entrez Gene 381072
 > ..
+> UniGene Mm.328842
+> * http://www.ncbi.nlm.nih.gov/unigene?term=Mm.328842
+> * http://purl.uniprot.org/unigene/Mm.328842UniGene
 > Uniprot-TrEMB E9PX95
 > * http://identifiers.org/uniprot/E9PX95
 > ..
 
-This should mean that now we can look up the Ensembl URI http://identifiers.org/ensembl/ENSMUSG00000035435 and get a [transitive link](http://heater.cs.man.ac.uk:3004/QueryExpander/mapUri?Uri=http%3A%2F%2Fidentifiers.org%2Fensembl%2FENSMUSG00000035435&lensUri=http%3A%2F%2Fopenphacts.org%2Fspecs%2F%2FLens%2FDefault&Pattern+Filter=&overridePredicateURI=&format=text%2Fhtml) to Uniprot `E9PX95`.
+This mean that we should now be able to use UniGene `Mm.328842` as an identifier to `/target`, which does not work with
+the 2.1 API:
 
-**FIXME**: The above is actually loaded from earlier ensembl linkset http://heater.cs.man.ac.uk:3004/QueryExpander/mappingSet/113 ..
+https://beta.openphacts.org/2.1/target?uri=http%3A%2F%2Fpurl.uniprot.org%2Funigene%2FMm.328842&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c&_format=xml
 
-**TODO**: Example API usage with ensembl (?) URI
+> 404 Page not found
 
-https://beta.openphacts.org/2.1/target?uri=http%3A%2F%2Fpurl.uniprot.org%2Funigene%2FMm.328842&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c
+But which our updated API now can find Uniprot properties for:
 
-
-http://heater.cs.man.ac.uk:3002/target?uri=http%3A%2F%2Fpurl.uniprot.org%2Funigene%2FMm.328842&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c
+http://heater.cs.man.ac.uk:3002/target?uri=http%3A%2F%2Fpurl.uniprot.org%2Funigene%2FMm.328842&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c&_format=xml
 
 ```xml
 <primaryTopic href="http://purl.uniprot.org/unigene/Mm.328842">
@@ -899,13 +991,25 @@ MEVLKKLKLLLWKNFILKRRKTLITLLEMLMPLLFCAIVLYLRLNSMPRKKSSTNYPAVDVSLLPVYFYNYPLKSKFQLA
 <!-- .. -->
 ```
 
-https://beta.openphacts.org/2.1/target?uri=http%3A%2F%2Fidentifiers.org%2Fensembl%2FENSMUSG00000035435&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c
+BTW, we saw in the IMS mapping there was also the ensembl `ENSMUSG00000035435` ID, but have a look at
 
-https://beta.openphacts.org/2.1/mapUri?Uri=http%3A%2F%2Fidentifiers.org%2Fensembl%2FENSMUSG00000035435&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c
+http://heater.cs.man.ac.uk:3004/QueryExpander/mapUri?Uri=http%3A%2F%2Fidentifiers.org%2Fensembl%2FENSMUSG00000035435&lensUri=http%3A%2F%2Fopenphacts.org%2Fspecs%2F%2FLens%2FDefault&Pattern+Filter=&overridePredicateURI=&format=text%2Fhtml
 
-http://heater.cs.man.ac.uk:3002/target?uri=http%3A%2F%2Fidentifiers.org%2Fensembl%2FENSMUSG00000035435&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c
+> Uniprot-TrEMBL E9PX95
+> http://identifiers.org/uniprot/E9PX95
+> http://www.ncbi.nlm.nih.gov/protein/E9PX95
+> http://purl.uniprot.org/uniprot/E9PX95
+> http://www.ebi.uniprot.org/entry/E9PX95
+> http://info.identifiers.org/uniprot/E9PX95
+> http://bio2rdf.org/uniprot:E9PX95
+> http://www.uniprot.org/uniprot/E9PX95
+> Found in [mappingSet/113](http://heater.cs.man.ac.uk:3004/QueryExpander/mappingSet/113)
 
-We have now also 'activated' a dormant Uniprot link from Ensembl.
+That [mappingSet 113](http://heater.cs.man.ac.uk:3004/QueryExpander/mappingSet/113) is not the new one we just
+added, but `Ensembl_Mm_uniprot.inferred_from_translation.LS.ttl.gz` - so this means by loading the RDF data we
+have activated a "dormant" identity mapping from Ensembl:
 
 
-**TODO**: Write up
+https://beta.openphacts.org/2.1/target?uri=http%3A%2F%2Fidentifiers.org%2Fensembl%2FENSMUSG00000035435&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c&_format=xml
+
+http://heater.cs.man.ac.uk:3002/target?uri=http%3A%2F%2Fidentifiers.org%2Fensembl%2FENSMUSG00000035435&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c&_format=xml
