@@ -1,8 +1,11 @@
 # Tutorial: Loading additional data in Open PHACTS
 
 > Q: How can I update RDF datasets in Open PHACT's RDF store?
-p
-We'll assume you have already [installed Open PHACTS](https://github.com/openphacts/ops-docker) using Docker, and that you have [Virtuoso](http://virtuoso.openlinksw.com/) running as the Docker container `ops-virtuoso`, exposed on http://localhost:3003/sparql (or equivalent hostname).
+
+We'll assume you have already [installed Open PHACTS](https://github.com/openphacts/ops-docker) using Docker, and that you have [Virtuoso](http://virtuoso.openlinksw.com/) running as the Docker container `ops-virtuoso`, exposed on http://localhost:3003/sparql (or equivalent hostname). Similarly you will have `ops-api` exposed on http://localhost:3002/ and `ops-ims` on http://localhost:3004/QueryExpander/
+
+In this tutorial we'll use an `ops-docker` installation on http://heater.cs.man.ac.uk:3002/ - please note that this service is only for demo purposes and might not remain available or in the same state.
+
 
 The RDF data loaded in Open PHACTS come from [different sources](https://github.com/openphacts/ops-platform-setup/blob/2.0.0/data-sources/README.md) - some of which require manual download or transformation.
 
@@ -741,7 +744,6 @@ Promotes cholesterol efflux from sperm which renders sperm capable of fertilizat
 
 ## Identity mapping
 
-**NOTE**: This section is a DRAFT that is not yet complete.
 
 When we add new data to Open PHACTS, that will usually come with new URIs. One great advantage of the Open PHACTS platform is that it performs identity mapping, so if we [ask the Identity Mapping Service](http://heater.cs.man.ac.uk:3004/QueryExpander/mapUri?Uri=http%3A%2F%2Fwww.uniprot.org%2Funiprot%2FP01189&lensUri=http%3A%2F%2Fopenphacts.org%2Fspecs%2F%2FLens%2FDefault&Pattern+Filter=&overridePredicateURI=&format=text%2Fhtml) (IMS) about http://www.uniprot.org/uniprot/P01189 - we get also related identifiers including:
 
@@ -1012,4 +1014,9 @@ have activated a "dormant" identity mapping from Ensembl:
 
 https://beta.openphacts.org/2.1/target?uri=http%3A%2F%2Fidentifiers.org%2Fensembl%2FENSMUSG00000035435&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c&_format=xml
 
+> 404 Not Found
+
+Compared to:
+
 http://heater.cs.man.ac.uk:3002/target?uri=http%3A%2F%2Fidentifiers.org%2Fensembl%2FENSMUSG00000035435&app_id=161aeb7d&app_key=333c09ae195d777b68a117bb42f29b1c&_format=xml
+
