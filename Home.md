@@ -1,10 +1,7 @@
 This is the wiki of [Open PHACTS docker install](https://github.com/openphacts/ops-docker).
 
-Feel free to contribute!
+Feel free to contribute by editing or commenting pages!
 
-Content in this wiki is licensed as:
-
-<a rel="license" href="http://creativecommons.org/licenses/by/4.0/"><img alt="Creative Commons Licence" style="border-width:0" src="https://i.creativecommons.org/l/by/4.0/88x31.png" /></a><br />This work is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License</a>.
 
 * [Installing Open PHACTS](https://github.com/openphacts/ops-docker/blob/master/README.md)
 * [Loading additional data](https://github.com/openphacts/ops-docker/wiki/Loading-additional-data)
