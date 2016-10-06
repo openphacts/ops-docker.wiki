@@ -5,6 +5,7 @@ Feel free to contribute by editing or commenting pages!
 
 * [Installing Open PHACTS](https://github.com/openphacts/ops-docker/blob/master/README.md)
 * [Loading additional data](https://github.com/openphacts/ops-docker/wiki/Loading-additional-data)
+* [Diagram of ops-docker docker components](https://github.com/openphacts/ops-docker/wiki/Docker-components)
 * [List of Open PHACTS github repositories](https://github.com/openphacts/ops-docker/wiki/github-Repositories)
 
 Webinars:
