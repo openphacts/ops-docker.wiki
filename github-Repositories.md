@@ -16,8 +16,9 @@ Most of the docker images are in https://hub.docker.com/u/openphacts/ from other
 
 
 * has Dockerfile - Uses Docker Compose
-* Does not include 3-scale (https + key authentication
-* explorer is added
+* Does not include 3-scale (https + api key authentication)
+* includes stack from virtuoso up to explorer2
+* not included: CRS (runs on Windows), ConceptWiki (shared instance)
 
 Q: What does ops-docker depend on?
 
