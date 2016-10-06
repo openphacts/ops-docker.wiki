@@ -43,8 +43,11 @@ platform w/o data
 
 2016.01
 
-has Dockerfile
+has Dockerfile for testing
 
+* Used by `explorer2` and `ops-html-widgets` and http://www.biojs.io/d/openphacts-vis-compoundinfo
+* Published on https://www.npmjs.com/package/ops.js 
+* Can be executed standalone as it includes comprehensive tests of API (using node.js)
 
 ## ops-search
 
