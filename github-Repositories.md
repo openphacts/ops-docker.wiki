@@ -4,11 +4,20 @@
 
 ## ops-docker
 
-has Dockerfile
+https://github.com/openphacts/ops-docker
 
-Does not include 3-scale
+A [Docker Compose](https://docs.docker.com/compose/) configuration to bring to life the Open PHACTS platform on Docker.
 
-explorer is added (?)
+Most of the docker images are in https://hub.docker.com/u/openphacts/ from other GitHub repositores (See below) - while others are specialized within this repository (e.g. mysql).
+
+* Slides: http://slides.com/soilandreyes/2016-07-06-openphacts#/
+* [Webinar](https://www.big-data-europe.eu/the-open-phacts-pilot-second-hangout-for-the-health-societal-challenge/) and [Video](https://www.youtube.com/watch?v=L6sF_0rgocA)
+
+
+
+* has Dockerfile - Uses Docker Compose
+* Does not include 3-scale (https + key authentication
+* explorer is added
 
 Q: What does ops-docker depend on?
 
@@ -19,6 +28,8 @@ August 2015
 
 
 ## ops-platform-setup
+
+This is a "meta" repository that contains notes and a few bits-and-bobs scripts and config files. It can't be "run" by itself.
 
 has 2.0.0 branch, no 2.1.
 
