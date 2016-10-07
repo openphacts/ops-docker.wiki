@@ -60,6 +60,14 @@ has Dockerfile
 2016.04
 Java
 
+The Standalone Query Expander.
+
+Depends on repos:  
+* [BridgeDb](https://github.com/openphacts/BridgeDb)
+* [Validator](https://github.com/openphacts/Validator)
+* [IdentityMappingService](https://github.com/openphacts/IdentityMappingService)
+
+
 ## explorer2
 
 > Ember JS web application used for browsing the Open PHACTS Discovery Platform
@@ -202,18 +210,22 @@ Issues
 2013
 Scala, Play(?)
 
-## Validator
-
-> Void Validator
 
 ## Void-Editor2
 
 css
 2016.05
 
+
 ## Void-Editor
 
 2012
+
+
+## Validator
+
+> The Void Validator, stripped out of the BridgeDb project, exposed via a web service.
+
 
 ## OpsPlatform
 
