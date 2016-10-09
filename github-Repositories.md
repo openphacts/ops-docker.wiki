@@ -79,8 +79,8 @@ Has Dockerfile. Has Docker image [openphacts/explorer2](https://registry.hub.doc
 Uses / depends-on:  
 * Ruby on Rails
 * Ember JS
-* [ops.js](http://github.com/openphacts/ops.js)
-* [OPS_LinkedDataApi](http://github.com/openphacts/OPS_LinkedDataApi.js) (Linked Data API)
+* [ops.js repo](http://github.com/openphacts/ops.js)
+* [OPS_LinkedDataApi repo](http://github.com/openphacts/OPS_LinkedDataApi) (Linked Data API)
 
 ## OPS_LinkedDataApi
 
