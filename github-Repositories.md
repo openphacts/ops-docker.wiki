@@ -12,9 +12,6 @@ Most of the docker images are in https://hub.docker.com/u/openphacts/ from other
 
 * Slides: http://slides.com/soilandreyes/2016-07-06-openphacts#/
 * [Webinar](https://www.big-data-europe.eu/the-open-phacts-pilot-second-hangout-for-the-health-societal-challenge/) and [Video](https://www.youtube.com/watch?v=L6sF_0rgocA)
-
-
-
 * has Dockerfile - Uses Docker Compose
 * Does not include 3-scale (https + api key authentication)
 * includes stack from virtuoso up to explorer2
