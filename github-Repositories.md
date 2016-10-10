@@ -20,11 +20,6 @@ Most of the docker images are in https://hub.docker.com/u/openphacts/ from other
 Q: What does ops-docker depend on?
 
 
-## conceptwiki-docker
-
-August 2015
-
-
 ## ops-platform-setup
 
 This is a "meta" repository that contains notes and a few bits-and-bobs scripts and config files. It can't be "run" by itself.
@@ -46,6 +41,13 @@ has Dockerfile for testing
 * Used by `explorer2` and `ops-html-widgets` and http://www.biojs.io/d/openphacts-vis-compoundinfo
 * Published on https://www.npmjs.com/package/ops.js 
 * Can be executed standalone as it includes comprehensive tests of API (using node.js)
+
+
+## conceptwiki-docker
+
+August 2015
+
+
 
 ## ops-search
 
@@ -79,12 +81,15 @@ Uses / depends-on:
 * [ops.js repo](http://github.com/openphacts/ops.js)
 * [OPS_LinkedDataApi repo](http://github.com/openphacts/OPS_LinkedDataApi) (Linked Data API)
 
+
 ## OPS_LinkedDataApi
+
 
 ## IdentityMappingService
 
 2016.04
 Java
+
 
 ## ops-surechembl-linksets
 
@@ -100,6 +105,7 @@ Java
 
 ## ops-ensembl-linksets
 
+
 ## ops-linkset-testing
 
 > Testing of IMS linksets in Open PHACTS
@@ -113,21 +119,25 @@ Chemistry
 
 2016.07
 
+
 ## ops-rsc-surechembl-dataset
 
 ## ops-rsc-wikipathways-dataset
 
 ## ops-chembl-rdf
 
+
 ## chembl.rdf
 
 **forked** from egonw/chembl.rdf
 2013
 
+
 ## ops-ncats-opdsr-rdf
 
 
 ## ops_gems
+
 
 ## QAWorkflows
 
@@ -135,11 +145,14 @@ Chemistry
 
 > Workflows for the testing the data and filters from the Open PHACTS API
 
+
 ## OPS-Knime
+
 
 ## ld-r
 
 Linked Data Reactor.  **Forked** from ali1k/ld-r
+
 
 ## openphacts-vis-compoundinfo
 
@@ -147,15 +160,19 @@ Linked Data Reactor.  **Forked** from ali1k/ld-r
 
 ## ops-html-widgets
 
+
 ## deployment
+
 
 ## coreGUI
 
 > This is the repo for the central GUI API and GUI components code.
 
+
 ## BridgeDb_Old
 
 **forked** from amarillion/BridgeDb, updated Dec 2014
+
 
 ## biojs
 
@@ -163,11 +180,13 @@ Linked Data Reactor.  **Forked** from ali1k/ld-r
 
 **forked** from biojs/biojs.  2014
 
+
 ## jqudt
 
 **forked** from egonw/jqudt
 
 2014
+
 
 ## PM
 
@@ -175,6 +194,7 @@ Issues
 **Private**
 
 2014
+
 
 ## Hosting
 
@@ -184,10 +204,12 @@ Issues
 
 2014
 
+
 ## DATA
 
 Issues (1)
 2016
+
 
 ## GLOBAL
 
@@ -195,9 +217,11 @@ Issues
 **Private**
 2016.09
 
+
 ## Documentation
 
 2014.02
+
 
 ## ApiDocsGenerator
 
@@ -207,6 +231,7 @@ Issues
 > API methods, with color-coded markup in HTML.
 
 2013
+
 
 ## JavaLDAClient
 
@@ -237,12 +262,14 @@ css
 **Private**
 2012
 
+
 ## OPS_widgets
 
 > Repo for all general widgets in the project.
 
 **Private**
 2012
+
 
 ## GitHubTest
 
