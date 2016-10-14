@@ -2,7 +2,7 @@
 # openphacts github Repositories
 
 
-## [ops-docker](..)
+## [ops-docker](../../ops-docker)
 
 https://github.com/openphacts/ops-docker
 
@@ -29,7 +29,7 @@ has 2.0.0 branch, no 2.1.
 platform w/o data
 
 
-## ops.js
+## [ops.js](../../ops.js)
 
 > Javascript based API with methods used to access the Open PHACTS Discovery Platform and parse
 > the responses
@@ -43,18 +43,18 @@ has Dockerfile for testing
 * Can be executed standalone as it includes comprehensive tests of API (using node.js)
 
 
-## conceptwiki-docker
+## [conceptwiki-docker](../../conceptwiki-docker)
 
 August 2015
 
 
 
-## ops-search
+## [ops-search](../../ops-search)
 
 has Dockerfile
 
 
-## queryExpander
+## [queryExpander](../../queryExpander)
 
 2016.04
 Java
@@ -67,7 +67,7 @@ Depends on repos:
 * [IdentityMappingService](https://github.com/openphacts/IdentityMappingService)
 
 
-## explorer2
+## [explorer2](../../explorer2)
 
 > Ember JS web application used for browsing the Open PHACTS Discovery Platform
 
@@ -82,36 +82,36 @@ Uses / depends-on:
 * [OPS_LinkedDataApi repo](http://github.com/openphacts/OPS_LinkedDataApi) (Linked Data API)
 
 
-## OPS_LinkedDataApi
+## [OPS_LinkedDataApi](../../OPS_LinkedDataApi)
 
 
-## IdentityMappingService
+## [IdentityMappingService](../../IdentityMappingService)
 
 2016.04
 Java
 
 
-## ops-surechembl-linksets
+## [ops-surechembl-linksets](../../ops-surechembl-linksets)
 
-## ops-rsc-linksets
+## [ops-rsc-linksets](../../ops-rsc-linksets)
 
-## ops-hgnc-linkset
+## [ops-hgnc-linkset](../../ops-hgnc-linkset)
 
-## ops-uniprot-linksets
+## [ops-uniprot-linksets](../../ops-uniprot-linksets)
 
-## ops-hmdb-linksets
+## [ops-hmdb-linksets](../../ops-hmdb-linksets)
 
-## ops-chembl-linksets
+## [ops-chembl-linksets](../../ops-chembl-linksets)
 
-## ops-ensembl-linksets
+## [ops-ensembl-linksets](../../ops-ensembl-linksets)
 
 
-## ops-linkset-testing
+## [ops-linkset-testing](../../ops-linkset-testing)
 
 > Testing of IMS linksets in Open PHACTS
 
 
-## ops-crs
+## [ops-crs](../../ops-crs)
 
 top-level
 
@@ -120,75 +120,75 @@ Chemistry
 2016.07
 
 
-## ops-rsc-surechembl-dataset
+## [ops-rsc-surechembl-dataset](../../ops-rsc-surechembl-dataset)
 
-## ops-rsc-wikipathways-dataset
+## [ops-rsc-wikipathways-dataset](../../ops-rsc-wikipathways-dataset)
 
-## ops-chembl-rdf
+## [ops-chembl-rdf](../../ops-chembl-rdf)
 
 
-## chembl.rdf
+## [chembl.rdf](../../chembl.rdf)
 
 **forked** from egonw/chembl.rdf
 2013
 
 
-## ops-ncats-opdsr-rdf
+## [ops-ncats-opdsr-rdf](../../ops-ncats-opdsr-rdf)
 
 
-## ops_gems
+## [ops_gems](../../ops_gems)
 
 
-## QAWorkflows
+## [QAWorkflows](../../QAWorkflows)
 
 **Private**
 
 > Workflows for the testing the data and filters from the Open PHACTS API
 
 
-## OPS-Knime
+## [OPS-Knime](../../OPS-Knime)
 
 
-## ld-r
+## [ld-r](../../ld-r)
 
 Linked Data Reactor.  **Forked** from ali1k/ld-r
 
 
-## openphacts-vis-compoundinfo
+## [openphacts-vis-compoundinfo](../../openphacts-vis-compoundinfo)
 
 > Displays the information available in the Open PHACTS Linked Data cache about a compound
 
-## ops-html-widgets
+## [ops-html-widgets](../../ops-html-widgets)
 
 
-## deployment
+## [deployment](../../deployment)
 
 
-## coreGUI
+## [coreGUI](../../coreGUI)
 
 > This is the repo for the central GUI API and GUI components code.
 
 
-## BridgeDb_Old
+## [BridgeDb_Old](../../BridgeDb_Old)
 
 **forked** from amarillion/BridgeDb, updated Dec 2014
 
 
-## biojs
+## [biojs](../../biojs)
 
 > A library of JavaScript components to represent biological data
 
 **forked** from biojs/biojs.  2014
 
 
-## jqudt
+## [jqudt](../../jqudt)
 
 **forked** from egonw/jqudt
 
 2014
 
 
-## PM
+## [PM](../../PM)
 
 Issues
 **Private**
@@ -196,7 +196,7 @@ Issues
 2014
 
 
-## Hosting
+## [Hosting](../../Hosting)
 
 > GitHub Issue Tracker for hosting provider.
 
@@ -205,25 +205,25 @@ Issues
 2014
 
 
-## DATA
+## [DATA](../../DATA)
 
 Issues (1)
 2016
 
 
-## GLOBAL
+## [GLOBAL](../../GLOBAL)
 
 Issues
 **Private**
 2016.09
 
 
-## Documentation
+## [Documentation](../../Documentation)
 
 2014.02
 
 
-## ApiDocsGenerator
+## [ApiDocsGenerator](../../ApiDocsGenerator)
 
 **forked** from fundatureanu-sever/DocsGenerator
 
@@ -233,29 +233,29 @@ Issues
 2013
 
 
-## JavaLDAClient
+## [JavaLDAClient](../../JavaLDAClient)
 
 2013
 Scala, Play(?)
 
 
-## Void-Editor2
+## [Void-Editor2](../../Void-Editor2)
 
 css
 2016.05
 
 
-## Void-Editor
+## [Void-Editor](../../Void-Editor)
 
 2012
 
 
-## Validator
+## [Validator](../../Validator)
 
 > The Void Validator, stripped out of the BridgeDb project, exposed via a web service.
 
 
-## OpsPlatform
+## [OpsPlatform](../../OpsPlatform)
 
 > ops platform and larkc plugins
 
@@ -263,7 +263,7 @@ css
 2012
 
 
-## OPS_widgets
+## [OPS_widgets](../../OPS_widgets)
 
 > Repo for all general widgets in the project.
 
@@ -271,7 +271,7 @@ css
 2012
 
 
-## GitHubTest
+## [GitHubTest](../../GitHubTest)
 
 > Purely for testing Github. DO NOT save anything here
 
