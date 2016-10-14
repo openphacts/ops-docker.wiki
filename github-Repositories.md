@@ -20,7 +20,7 @@ Most of the docker images are in https://hub.docker.com/u/openphacts/ from other
 Q: What does ops-docker depend on?
 
 
-## ops-platform-setup
+## [ops-platform-setup](../../ops-platform-setup)
 
 This is a "meta" repository that contains notes and a few bits-and-bobs scripts and config files. It can't be "run" by itself.
 
