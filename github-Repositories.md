@@ -29,6 +29,21 @@ has 2.0.0 branch, no 2.1.
 platform w/o data
 
 
+## [explorer2](../../explorer2)
+
+>The Open PHACTS Explorer is an HTML5 & CSS3 application for chemical information discovery and browsing. It is used to search for chemical compound and target information using a web  search interface.
+
+Last updated: 2015/11
+
+Has Dockerfile. Has Docker image [openphacts/explorer2](https://registry.hub.docker.com/u/openphacts/explorer2/).
+
+Uses / depends-on:  
+* Ruby on Rails
+* Ember JS
+* [ops.js repo](http://github.com/openphacts/ops.js)
+* [OPS_LinkedDataApi repo](http://github.com/openphacts/OPS_LinkedDataApi) (Linked Data API)
+
+
 ## [ops.js](../../ops.js)
 
 > Javascript based API with methods used to access the Open PHACTS Discovery Platform and parse
@@ -45,6 +60,8 @@ has Dockerfile for testing
 
 ## [ops-search](../../ops-search)
 
+ElasticSearch-based search service for Open PHACTS, previously called "IRS2".
+
 has Dockerfile
 
 
@@ -59,21 +76,6 @@ Depends on repos:
 * [BridgeDb](https://github.com/openphacts/BridgeDb)
 * [Validator](https://github.com/openphacts/Validator)
 * [IdentityMappingService](https://github.com/openphacts/IdentityMappingService)
-
-
-## [explorer2](../../explorer2)
-
->The Open PHACTS Explorer is an HTML5 & CSS3 application for chemical information discovery and browsing. It is used to search for chemical compound and target information using a web  search interface.
-
-Last updated: 2015/11
-
-Has Dockerfile. Has Docker image [openphacts/explorer2](https://registry.hub.docker.com/u/openphacts/explorer2/).
-
-Uses / depends-on:  
-* Ruby on Rails
-* Ember JS
-* [ops.js repo](http://github.com/openphacts/ops.js)
-* [OPS_LinkedDataApi repo](http://github.com/openphacts/OPS_LinkedDataApi) (Linked Data API)
 
 
 ## [OPS_LinkedDataApi](../../OPS_LinkedDataApi)
