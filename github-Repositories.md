@@ -43,12 +43,6 @@ has Dockerfile for testing
 * Can be executed standalone as it includes comprehensive tests of API (using node.js)
 
 
-## [conceptwiki-docker](../../conceptwiki-docker)
-
-August 2015
-
-
-
 ## [ops-search](../../ops-search)
 
 has Dockerfile
@@ -69,9 +63,9 @@ Depends on repos:
 
 ## [explorer2](../../explorer2)
 
-> Ember JS web application used for browsing the Open PHACTS Discovery Platform
+>The Open PHACTS Explorer is an HTML5 & CSS3 application for chemical information discovery and browsing. It is used to search for chemical compound and target information using a web  search interface.
 
-2015.11
+Last updated: 2015/11
 
 Has Dockerfile. Has Docker image [openphacts/explorer2](https://registry.hub.docker.com/u/openphacts/explorer2/).
 
@@ -89,6 +83,11 @@ Uses / depends-on:
 
 2016.04
 Java
+
+
+## [conceptwiki-docker](../../conceptwiki-docker)
+
+August 2015
 
 
 ## [ops-surechembl-linksets](../../ops-surechembl-linksets)
